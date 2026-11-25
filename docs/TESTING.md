@@ -8,6 +8,7 @@ Host: Mac mini M1 (`arm64`), macOS 27.2 (Build 26B123).
 |------|---------|--------------|--------|
 | `git` | 2.54.0 (Apple Git-157) | native | Passed |
 | `gh` | 2.105.0 | `Mach-O 64-bit arm64` | Passed |
+| `node` / `npm` / `npx` | 26.13.1 LTS | `Mach-O 64-bit arm64` | Passed |
 | `java` | Temurin OpenJDK 21.0.13.1 LTS | `Mach-O 64-bit arm64` | Passed |
 | `jadx` | 1.5.7 | JVM | Passed |
 | `apktool` | 3.0.3 | JVM | Passed |

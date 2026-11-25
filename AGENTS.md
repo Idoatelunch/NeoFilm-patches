@@ -21,6 +21,7 @@ Installed locations:
 - **Apktool 3.0.3:** `/Users/ido/Developer/tools/bin/apktool`
 - **Morphe Desktop / CLI 2.3.0:** `/Users/ido/Developer/tools/bin/morphe` (data root: `/Users/ido/Developer/tools/morphe/morphe-data`)
 - **GitHub CLI 2.105.0 (ARM64):** `/Users/ido/Developer/tools/bin/gh`
+- **Node.js 26.13.1 LTS (ARM64):** `/Users/ido/Developer/tools/bin/node` (`npm`, `npx`)
 - **Local reference docs (read-only):** `/Users/ido/Developer/tools/refs/` (`morphe-documentation`, `morphe-patcher`, `morphe-desktop`, `morphe-patches-template`)
 
 ## 2. GitHub Packages Authentication

@@ -9,6 +9,7 @@ Last updated: 2026-11-25
    - Installed Apple Silicon native user-space toolchain under `/Users/ido/Developer/tools` and `/Users/ido/Library/Android/sdk` (no admin password or system modifications required):
      - Eclipse Temurin JDK 21.0.13.1 LTS (`arm64`)
      - GitHub CLI `v2.105.0` (`arm64`)
+     - Node.js `v26.13.1` LTS (`arm64`)
      - JADX `1.5.7`
      - Apktool `3.0.3`
      - Morphe Desktop / CLI `v2.3.0`
@@ -26,8 +27,8 @@ Last updated: 2026-11-25
 
 3. **Preliminary NeoFilm source lookup**
    - Confirmed package name: `com.zerodev.neofilm` (NeoFilm — Vintage Film Camera by ZERO dev; free on Google Play with optional NeoFilm Pro IAP).
-   - Verified NeoFilm is **not** hosted on APKMirror or Uptodown.
-   - Confirmed latest indexed release is `v1.6.3` on Google Play and APKPure, but automated CLI downloads from APKPure (`d.apkpure.com`) and APKMirror return HTTP 403 (Cloudflare protection).
+   - Verified via real Google Chrome (158.0.8127.88) that `com.zerodev.neofilm` is **not** hosted on APKMirror ("No results found matching your query") or Uptodown.
+   - APKPure (`https://apkpure.com/neofilm-vintage-film-camera/com.zerodev.neofilm/download`) presented a Cloudflare interactive verification page in Chrome; automated bypass is intentionally not attempted. User will export the unmodified APKs from Google Play on their Galaxy A35.
 
 ## Current Blockers (User Action Needed)
 
