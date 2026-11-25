@@ -1,7 +1,7 @@
 extension {
-    name = "extensions/extension.mpe"
+    name = "extensions/neofilm.mpe"
 }
 
 android {
-    namespace = "app.template.extension"
+    namespace = "dev.filmcraft.extension"
 }

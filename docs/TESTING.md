@@ -16,12 +16,15 @@ Host: Mac mini M1 (`arm64`), macOS 27.2 (Build 26B123).
 | `apksigner` | 0.9 (`build-tools;36.1.0`) | JVM | Passed |
 | `aapt2` | 2.20 (`build-tools;36.1.0`) | native | Passed |
 | `morphe` | Morphe Desktop / CLI v2.3.0 | JVM | Passed |
-| Gradle Wrapper | 9.9.1 | JVM | Wrapper downloaded & executed; blocked on GitHub Packages auth for `app.morphe.patches:2.1.2` |
+| Gradle Wrapper | 9.9.1 | JVM | Passed (`./gradlew buildAndroid` verified end-to-end) |
+| Morphe Gradle Plugin & Patcher | `2.1.2` / `2.5.0` (official tags) | JVM | Built from official `MorpheApp` source tags into `~/.m2/repository` |
+| Android SDK Build-Tools & Platform | `36.0.0`, `36.1.0`, `android-36` | native / JVM | Passed (licenses accepted) |
 | Homebrew | Not installed | N/A | Requires `sudo` for `/opt/homebrew` |
 
-## 2. Build & Static Patch Verification (Pending)
+## 2. Build & Static Patch Verification
 
-- [ ] Template `./gradlew buildAndroid` baseline verification
+- [x] Template `./gradlew buildAndroid` baseline verification (`BUILD SUCCESSFUL` in 9s; `checkAndroidApi` API 26 passed; `patches-1.0.0.mpp` loaded cleanly via `morphe list-patches`)
+- [x] Removed template example patches and verified clean offline `./gradlew clean buildAndroid --offline`
 - [ ] NeoFilm patches `./gradlew buildAndroid` + `checkAndroidApi` (AnimalSniffer API 26)
 - [ ] `morphe list-patches` metadata verification
 - [ ] Individual patch application with `morphe patch --validate --verify-with-sdk`

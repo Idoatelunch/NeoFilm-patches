@@ -24,11 +24,13 @@ Installed locations:
 - **Node.js 26.13.1 LTS (ARM64):** `/Users/ido/Developer/tools/bin/node` (`npm`, `npx`)
 - **Local reference docs (read-only):** `/Users/ido/Developer/tools/refs/` (`morphe-documentation`, `morphe-patcher`, `morphe-desktop`, `morphe-patches-template`)
 
-## 2. GitHub Packages Authentication
+## 2. Morphe Dependencies (Local Maven & GitHub Packages)
 
-`settings.gradle.kts` resolves `app.morphe.patches` and `app.morphe:morphe-patcher` from `https://maven.pkg.github.com/MorpheApp/registry`. GitHub Packages requires credentials even for public packages.
+`settings.gradle.kts` resolves `app.morphe.patches:2.1.2` and `app.morphe:morphe-patcher:2.5.0` from `mavenLocal()` first, falling back to `https://maven.pkg.github.com/MorpheApp/registry`.
 
-Never commit credentials or put them inside this repo. Configure `~/.gradle/gradle.properties` (mode `600`):
+On this Mac, the official upstream release tags `v2.1.2` (`morphe-patches-gradle-plugin`) and `v2.5.0` (`morphe-patcher`) have been built from `/Users/ido/Developer/tools/refs/` and published to `~/.m2/repository`, so `./gradlew buildAndroid --offline` works with zero GitHub authentication.
+
+On CI or another machine without local Maven artifacts, configure `~/.gradle/gradle.properties` (mode `600`, never committed to the repo):
 
 ```properties
 gpr.user=<GitHub username>

@@ -2,6 +2,7 @@ rootProject.name = "neofilm-patches"
 
 pluginManagement {
     repositories {
+        mavenLocal()
         gradlePluginPortal()
         google()
         maven {
