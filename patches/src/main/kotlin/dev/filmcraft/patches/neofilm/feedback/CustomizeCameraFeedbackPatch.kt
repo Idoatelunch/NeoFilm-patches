@@ -3,7 +3,7 @@ package dev.filmcraft.patches.neofilm.feedback
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.booleanOption
-import app.morphe.patcher.patch.floatOption
+import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.registersUsed
@@ -24,32 +24,32 @@ val customizeCameraFeedbackPatch = patch(
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
     dependsOn(neofilmExtensionPatch)
 
-    val shutterVolume by floatOption(
-        key = "shutterVolume",
-        default = 0.75f,
+    val shutterVolumePercent by intOption(
+        key = "shutterVolumePercent",
+        default = 75,
         values = mapOf(
-            "Full (100%)" to 1.0f,
-            "Balanced (75%)" to 0.75f,
-            "Subtle (45%)" to 0.45f,
-            "Quiet (20%)" to 0.20f,
-            "Muted (0%)" to 0.0f
+            "Full (100%)" to 100,
+            "Balanced (75%)" to 75,
+            "Subtle (45%)" to 45,
+            "Quiet (20%)" to 20,
+            "Muted (0%)" to 0
         ),
-        title = "Shutter volume",
-        description = "Relative playback volume for shutter sounds (0.0 to 1.0).",
-        validator = { it != null && it in 0.0f..1.0f }
+        title = "Shutter volume (%)",
+        description = "Relative playback volume percentage for shutter sounds (0 to 100).",
+        validator = { it != null && it in 0..100 }
     )
 
-    val shutterPitch by floatOption(
-        key = "shutterPitch",
-        default = 1.0f,
+    val shutterPitchPercent by intOption(
+        key = "shutterPitchPercent",
+        default = 100,
         values = mapOf(
-            "Deep mechanical (0.85x)" to 0.85f,
-            "Default (1.0x)" to 1.0f,
-            "Crisp fast (1.15x)" to 1.15f
+            "Deep mechanical (85%)" to 85,
+            "Default (100%)" to 100,
+            "Crisp fast (115%)" to 115
         ),
-        title = "Shutter playback pitch",
-        description = "SoundPool playback rate for shutter audio (0.5 to 1.5).",
-        validator = { it != null && it in 0.5f..1.5f }
+        title = "Shutter playback pitch (%)",
+        description = "SoundPool playback speed/pitch percentage for shutter audio (50 to 150).",
+        validator = { it != null && it in 50..150 }
     )
 
     val disableReloadSound by booleanOption(
@@ -74,8 +74,8 @@ val customizeCameraFeedbackPatch = patch(
     )
 
     execute {
-        val vol = (shutterVolume ?: 0.75f).coerceIn(0.0f, 1.0f)
-        val pitch = (shutterPitch ?: 1.0f).coerceIn(0.5f, 1.5f)
+        val vol = ((shutterVolumePercent ?: 75).coerceIn(0, 100)) / 100.0f
+        val pitch = ((shutterPitchPercent ?: 100).coerceIn(50, 150)) / 100.0f
         val muteReload = disableReloadSound == true
         val hapticCode = when (hapticStyle) {
             "light" -> 1
