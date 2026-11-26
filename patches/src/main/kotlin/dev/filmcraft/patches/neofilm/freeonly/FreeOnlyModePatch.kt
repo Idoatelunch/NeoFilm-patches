@@ -3,6 +3,7 @@ package dev.filmcraft.patches.neofilm.freeonly
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.patch
@@ -378,18 +379,24 @@ val freeOnlyModePatch = patch(
                 throw PatchException("Could not locate Import LUT button end in CameraFilmSelectorDrawer")
             }
 
-            // Preserve the 3 registers initialized inside the Import LUT block and read later:
-            //   1) move-object/from16 vDest, vSrc (saving outer modifier before clickable)
-            //   2) sget-object vAlign, Lv1/b;->L:Lv1/i; (Alignment.Center reused by Close button)
-            //   3) move/from16 vSaved, vSpacing (saving spacing float for LazyRow below)
+            // Preserve only high registers (>= 40) that are FIRST written (not already read) inside the Import LUT block,
+            // plus Alignment.Center (Lv1/b;->L) reused by the Close button below.
+            // (Skip registers like v41 that already held their value before the block and were only spilled & restored.)
             val preserveInsns = mutableListOf<String>()
+            val readBeforeWrite = mutableSetOf<Int>()
             var savedCenterAlign = false
             for (i in buttonStartIdx until buttonEndIdx) {
                 val insn = insns[i]
-                if (insn.opcode == Opcode.MOVE_OBJECT_FROM16 && insn is TwoRegisterInstruction && insn.registerA >= 40) {
-                    preserveInsns += "move-object/from16 v${insn.registerA}, v${insn.registerB}"
-                } else if (insn.opcode == Opcode.MOVE_FROM16 && insn is TwoRegisterInstruction && insn.registerA >= 40) {
-                    preserveInsns += "move/from16 v${insn.registerA}, v${insn.registerB}"
+                if (insn.opcode == Opcode.MOVE_OBJECT_FROM16 && insn is TwoRegisterInstruction) {
+                    if (insn.registerA >= 40 && insn.registerA !in readBeforeWrite) {
+                        preserveInsns += "move-object/from16 v${insn.registerA}, v${insn.registerB}"
+                    }
+                    readBeforeWrite += insn.registerB
+                } else if (insn.opcode == Opcode.MOVE_FROM16 && insn is TwoRegisterInstruction) {
+                    if (insn.registerA >= 40 && insn.registerA !in readBeforeWrite) {
+                        preserveInsns += "move/from16 v${insn.registerA}, v${insn.registerB}"
+                    }
+                    readBeforeWrite += insn.registerB
                 } else if (!savedCenterAlign && insn.opcode == Opcode.SGET_OBJECT && insn is OneRegisterInstruction && insn is ReferenceInstruction) {
                     val fRef = insn.reference as? FieldReference
                     if (fRef != null && fRef.definingClass == "Lv1/b;" && fRef.type == "Lv1/i;") {
@@ -516,8 +523,8 @@ val freeOnlyModePatch = patch(
 
             // Find the return-object at the end of invoke() (right before sget-object Unit.INSTANCE)
             var returnUnitIdx = -1
-            for (i in insns.lastIndex downTo customStampIdx) {
-                if (insns[i].opcode == Opcode.SGET_OBJECT) {
+            for (i in insns.lastIndex - 1 downTo customStampIdx) {
+                if (insns[i].opcode == Opcode.SGET_OBJECT && insns[i + 1].opcode == Opcode.RETURN_OBJECT) {
                     returnUnitIdx = i
                     break
                 }
@@ -673,21 +680,22 @@ val freeOnlyModePatch = patch(
             }
             val isProReg = branchInsn.registerA
 
-            // Find Unit return at end of method
-            var returnUnitIdx = -1
-            for (i in insns.lastIndex downTo pillStartIdx) {
-                if (insns[i].opcode == Opcode.SGET_OBJECT) {
-                    returnUnitIdx = i
+            // Find the first RETURN_OBJECT right after the PRO pill case (case 2's own :goto_c return-object v14).
+            // Never jump into another packed-switch branch (which causes ART VerifyError on class load).
+            var caseReturnIdx = -1
+            for (i in (pillStartIdx + 1)..insns.lastIndex) {
+                if (insns[i].opcode == Opcode.RETURN_OBJECT) {
+                    caseReturnIdx = i
                     break
                 }
             }
-            if (returnUnitIdx < 0) {
-                throw PatchException("Could not locate Unit return in ProBadgeAndPillLambda")
+            if (caseReturnIdx < 0) {
+                throw PatchException("Could not locate case return-object in ProBadgeAndPillLambda")
             }
 
             // Capture returnTarget before edits, then edit bottom-to-top:
             // first collapse leading Spacer before R.drawable.pro in case 1 (higher index), then guard case 2 pill
-            val returnTarget = method.getInstruction(returnUnitIdx)
+            val returnTarget = method.getInstruction(caseReturnIdx)
             collapseLeadingSpacersBeforeProDrawable(method)
 
             val tmpReg = method.getFreeRegisterProvider(pillStartIdx, 1, isProReg).getFreeRegister4Bit()
@@ -705,5 +713,100 @@ val freeOnlyModePatch = patch(
         // 10. Option 8: Collapse leading Spacers before hidden R.drawable.pro badges in Studio buttons
         collapseLeadingSpacersBeforeProDrawable(StudioExportButtonContentFingerprint.method)
         collapseLeadingSpacersBeforeProDrawable(StudioContactSheetModalFingerprint.method)
+
+        // 11. Option 6 + Option 8: Collapse the Camera top-bar Pro upgrade slot and its vertical divider
+        //     beside the Settings gear icon (b7/s6.c) so no empty square remains for free users.
+        CameraTopBarProSettingsPillFingerprint.let { match ->
+            val method = match.method
+            val insns = method.implementation!!.instructions.toList()
+            val guidesTintIdx = match.instructionMatches[1].index
+            val proSlotIdx = match.instructionMatches[2].index
+            val settingsIconIdx = match.instructionMatches[3].index
+
+            // 11a. Locate the Pro slot Modifier.width(40.dp) call between guidesIconTint and proSlotAnimation
+            var proWidthCallIdx = -1
+            var proWidthModReg = -1
+            var proWidthFloatReg = -1
+            var proWidthCallRef: MethodReference? = null
+            for (i in (guidesTintIdx + 1) until proSlotIdx) {
+                val insn = insns[i]
+                if (insn.opcode == Opcode.INVOKE_STATIC && insn is ReferenceInstruction) {
+                    val ref = insn.reference as? MethodReference ?: continue
+                    if (ref.definingClass == "Landroidx/compose/foundation/layout/c;" &&
+                        ref.parameterTypes == listOf("Lv1/q;", "F") &&
+                        ref.returnType == "Lv1/q;"
+                    ) {
+                        val prev = insns.getOrNull(i - 1)
+                        val prev2 = insns.getOrNull(i - 2)
+                        if (prev != null && prev.opcode == Opcode.INT_TO_FLOAT &&
+                            prev2 != null && prev2.opcode == Opcode.CONST_16
+                        ) {
+                            proWidthCallIdx = i
+                            proWidthModReg = insn.registersUsed[0]
+                            proWidthFloatReg = insn.registersUsed[1]
+                            proWidthCallRef = ref
+                            break
+                        }
+                    }
+                }
+            }
+            val resolvedWidthRef = proWidthCallRef
+                ?: throw PatchException("Could not locate top-bar Pro slot width(40.dp) call in CameraTopBarProSettingsPill")
+
+            // 11b. Locate the 1.dp vertical divider Box (Lr0/o;->a(Lv1/q;Lj1/o;I)V) between proSlotAnimation and Filled.Settings
+            var dividerCallIdx = -1
+            for (i in (proSlotIdx + 1) until settingsIconIdx) {
+                val insn = insns[i]
+                if (insn.opcode == Opcode.INVOKE_STATIC && insn is ReferenceInstruction) {
+                    val ref = insn.reference as? MethodReference ?: continue
+                    if (ref.definingClass == "Lr0/o;" &&
+                        ref.parameterTypes.size == 3 &&
+                        ref.parameterTypes[0] == "Lv1/q;" &&
+                        ref.parameterTypes[2] == "I" &&
+                        ref.returnType == "V"
+                    ) {
+                        dividerCallIdx = i
+                        break
+                    }
+                }
+            }
+            if (dividerCallIdx < 0) {
+                throw PatchException("Could not locate top-bar vertical divider call in CameraTopBarProSettingsPill")
+            }
+
+            // Apply bottom-to-top: first skip the 1.dp divider, then collapse the Pro slot width to 0.dp
+            val dividerUsedRegs = insns[dividerCallIdx].registersUsed
+            val afterDivider = method.getInstruction(dividerCallIdx + 1)
+            val divTmpReg = method.getFreeRegisterProvider(dividerCallIdx, 1, *dividerUsedRegs.toIntArray())
+                .getFreeRegister4Bit()
+            method.addInstructionsWithLabels(
+                dividerCallIdx,
+                """
+                    invoke-static/range { p1 .. p1 }, $FREE_ONLY_HOOK_CLASS->shouldHideTopBarProSlot(Z)Z
+                    move-result v$divTmpReg
+                    if-nez v$divTmpReg, :skip_topbar_pro_divider
+                """,
+                ExternalLabel("skip_topbar_pro_divider", afterDivider)
+            )
+
+            // Replace width(40.dp) with width(resolveTopBarProSlotWidth(isPro, 40.dp)) using a free temp reg
+            // so v$proWidthFloatReg (40.dp) remains intact for the Settings gear button below.
+            val widthTmpReg = method.getFreeRegisterProvider(proWidthCallIdx, 1, proWidthModReg, proWidthFloatReg)
+                .getFreeRegister4Bit()
+            val widthCallDesc =
+                "${resolvedWidthRef.definingClass}->${resolvedWidthRef.name}(${resolvedWidthRef.parameterTypes.joinToString("")})${resolvedWidthRef.returnType}"
+            method.replaceInstruction(
+                proWidthCallIdx,
+                "invoke-static { v$proWidthModReg, v$widthTmpReg }, $widthCallDesc"
+            )
+            method.addInstructions(
+                proWidthCallIdx,
+                """
+                    move/from16 v$widthTmpReg, p1
+                    invoke-static { v$widthTmpReg, v$proWidthFloatReg }, $FREE_ONLY_HOOK_CLASS->resolveTopBarProSlotWidth(ZF)F
+                    move-result v$widthTmpReg
+                """
+            )
+        }
     }
 }

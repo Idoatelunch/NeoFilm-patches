@@ -206,3 +206,15 @@ internal object StudioContactSheetModalFingerprint : Fingerprint(
         resourceLiteral(ResourceType.STRING, "common_pro_badge")
     )
 )
+
+internal object CameraTopBarProSettingsPillFingerprint : Fingerprint(
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("L", "Z", "Z", "F", "L", "L", "L", "L", "I"),
+    filters = listOf(
+        string("proSettingsRotation"),
+        string("guidesIconTint"),
+        string("proSlotAnimation"),
+        string("Filled.Settings")
+    )
+)

@@ -150,6 +150,22 @@ public final class FreeOnlyModeHook {
         return isProBatchLocked && !isExporting && shouldRemovePremiumBadges() && shouldCollapseEmptySpaces();
     }
 
+    /**
+     * Collapses the Camera top-bar Pro upgrade slot and its vertical divider next to
+     * the Settings gear for free users so no empty square remains beside Settings.
+     */
+    public static boolean shouldHideTopBarProSlot(boolean isPro) {
+        if (isPro) {
+            observedProUser = true;
+            return false;
+        }
+        return shouldHideUpgradeButtons() && shouldCollapseEmptySpaces();
+    }
+
+    public static float resolveTopBarProSlotWidth(boolean isPro, float defaultWidthDp) {
+        return shouldHideTopBarProSlot(isPro) ? 0.0f : defaultWidthDp;
+    }
+
     // -------------------------------------------------------------------------
     // Dynamic R.drawable.pro Painter tracking (locale-independent, zero hardcoded IDs)
     // -------------------------------------------------------------------------
