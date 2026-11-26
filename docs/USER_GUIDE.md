@@ -1,0 +1,177 @@
+# FilmCraft Custom Patches v1.1.0 — User Guide
+
+This guide explains exactly where to find, configure, and verify every FilmCraft v1.1.0 feature inside **NeoFilm — Vintage Film Camera** (`com.zerodev.neofilm` v`1.6.5`).
+
+---
+
+## Quick Overview: In-App FilmCraft Settings
+
+In v1.1.0, changing everyday patch settings no longer requires repatching NeoFilm.
+
+- **Exact Navigation Path:** `NeoFilm → Settings (gear icon) → FILMCRAFT → ◈ FilmCraft (✦ OPEN)`
+  - The dedicated **FILMCRAFT** card appears right at the top of NeoFilm's Settings modal (immediately above **CAPTURE ENGINE**) with a distinctive `◈` emblem and NeoFilm amber `✦ OPEN` pill.
+- **How Patch Options & In-App Settings Work Together:**
+  - Morphe patch-time options act as **initial defaults** only.
+  - Once you change a setting in-app, your choice is saved in FilmCraft's isolated `filmcraft_neofilm_prefs` store and **persists across app restarts** without being overwritten on launch.
+  - Sections for any patch you did **not** apply in Morphe Manager are **automatically hidden**.
+  - Resetting FilmCraft settings (**About FilmCraft → RESET FILMCRAFT SETTINGS TO DEFAULTS**) reverts only FilmCraft settings back to patch-time defaults — it **never** erases your NeoFilm photos, custom film recipes, export sequence counter, or NeoFilm app settings.
+
+---
+
+## Feature 1: In-App FilmCraft Settings (`FilmCraft settings`)
+
+- **Exact Navigation Path:** `NeoFilm → Settings → FILMCRAFT → ◈ FilmCraft`
+- **Available Controls:** Displays every category below whose corresponding patch is installed, plus **About FilmCraft** (always shown):
+  - **FilmCraft version:** `v1.1.0`
+  - **Compatible NeoFilm:** `v1.6.5 (Build 52)`
+  - **Installed patches:** Dynamically lists every FilmCraft patch compiled into your APK.
+  - **Reset FilmCraft settings to defaults:** Opens a confirmation prompt and removes only FilmCraft setting keys from `filmcraft_neofilm_prefs`.
+- **Default Values:** Displays current live values (initially equal to Morphe patch-time defaults).
+- **Immediate vs Restart:** Opening/closing settings and resetting settings take effect **immediately** (individual category timing badges are shown in each section header).
+- **How to Verify:**
+  1. Open `NeoFilm → Settings`. Confirm the **FILMCRAFT** card appears at the top with `◈ FilmCraft`, active patch count, and the amber `✦ OPEN` badge.
+  2. Tap it to open the dark charcoal & amber FilmCraft settings sheet.
+  3. Change a setting (e.g. Shutter volume to `30%`), force-close NeoFilm, relaunch, reopen FilmCraft settings, and verify `30%` persisted.
+  4. Tap **RESET FILMCRAFT SETTINGS TO DEFAULTS**, confirm, and verify sliders/toggles revert to patch-time defaults while your NeoFilm photos and recipes remain intact.
+
+---
+
+## Feature 2: Camera Feedback (`Customize camera feedback`)
+
+- **Exact Navigation Path:** `NeoFilm → Settings → FilmCraft → CAMERA FEEDBACK`
+- **Available Settings & Defaults:**
+
+| Setting | Range / Choices | Default | What It Changes |
+|---|---|---|---|
+| **Shutter volume** | `0%` – `100%` slider | `75%` | Scales playback volume of shutter capture, preview, and reload sounds in `SoundManagerImpl`. |
+| **Shutter pitch** | `50%` – `150%` slider | `100%` | Changes `SoundPool` playback speed/pitch (`85%` = deeper mechanical click, `115%` = crisper/faster). |
+| **Reload sound** | Switch (`ON` / `OFF`) | `ON` (`disableReloadSound=false`) | Controls whether the film-roll reload audio plays when switching film stocks. |
+| **Haptic feedback style** | `DEFAULT`, `LIGHT`, `HEAVY`, `OFF` | `DEFAULT` | Customizes tactile vibration strength on shutter presses and mechanical controls. Tapping a style plays an immediate preview pulse. |
+
+- **Immediate vs Restart:** **Applies immediately** on the very next shutter tap or film switch.
+- **How to Verify:**
+  1. Set **Shutter volume** to `20%` and **Shutter pitch** to `85%`, close FilmCraft settings, and take a test photo — confirm quieter, deeper shutter audio.
+  2. Toggle **Reload sound** `OFF`, open the Film Selector, switch film rolls — confirm reload sound is silent while shutter sound still plays.
+  3. Select **Haptic feedback style** `HEAVY`, then `OFF` — confirm tactile preview changes immediately and camera controls match.
+
+---
+
+## Feature 3: Photo Export (`Custom export filenames`)
+
+- **Exact Navigation Path:** `NeoFilm → Settings → FilmCraft → PHOTO EXPORT`
+- **Available Settings & Defaults:**
+
+| Setting | Range / Choices | Default | What It Changes |
+|---|---|---|---|
+| **Custom filename template** | Text input + tap-to-insert placeholder chips | `NeoFilm_{date}_{time}_{preset}_{seq}` | Sets filename format for Camera, Pro capture, RAW DNG, Darkroom, Studio, and Collage exports. |
+| **Live example filename preview** | Read-only live preview | Dynamic preview (e.g. `NeoFilm_20261126_155012_N_Classic_0001.jpg`) | Previews the exact rendered filename as you type without incrementing `{seq}`. |
+| **Filename placeholder reference** | Interactive chips + legend | 12 tokens | Tap any chip to insert `{date}`, `{time}`, `{yyyy}`, `{MM}`, `{dd}`, `{HH}`, `{mm}`, `{ss}`, `{preset}`, `{seq}`, `{source}`, or `{ts}` at the cursor. |
+| **Export album** | Text input + quick chips (`Pictures/NeoFilm`, `DCIM/NeoFilm`, `Pictures/FilmRoll`) | `Pictures/NeoFilm` | Sets Android MediaStore `RELATIVE_PATH`. Must begin with `Pictures/` or `DCIM/` (invalid paths are rejected with a warning). |
+| **JPEG quality** | `70%` – `100%` slider | `95%` | Controls `Bitmap.compress(JPEG, quality)` across Camera, Darkroom, and Studio JPEG exports. |
+
+- **Immediate vs Restart:** **Applies immediately** on the very next photo capture or Darkroom/Studio/Collage export.
+- **How to Verify:**
+  1. Change the template to `Test_{yyyy}-{MM}-{dd}_{preset}_{seq}` and confirm the **LIVE EXAMPLE PREVIEW** updates live.
+  2. Tap the `DCIM/NeoFilm` quick chip (confirm status shows green `Active album: DCIM/NeoFilm`) and set **JPEG quality** to `90%`.
+  3. Capture a photo (with Auto-Save enabled) or export from Darkroom/Studio, then inspect the saved file in your Gallery/Files app — verify path (`DCIM/NeoFilm/`), formatted filename, EXIF intact, and incrementing `{seq}` on the next shot.
+
+---
+
+## Feature 4: Camera Preferences (`Remember camera preferences`)
+
+- **Exact Navigation Path:** `NeoFilm → Settings → FilmCraft → CAMERA PREFERENCES`
+- **Available Settings & Defaults:**
+
+| Setting | Range / Choices | Default | What It Changes |
+|---|---|---|---|
+| **Remember zoom** | Switch (`ON` / `OFF`) | `ON` | Saves your last zoom ratio and restores it at app launch (clamped safely to active lens bounds). Disabling clears any previously saved zoom value. |
+| **Remember flash** | Switch (`ON` / `OFF`) | `ON` | Saves your flash toggle state and restores it at app launch (automatically ignored on lenses without flash). Disabling clears any previously saved flash state. |
+
+- **Immediate vs Restart:** Toggling either switch affects **saving immediately**; **initial startup restoration applies on the next cold app launch**. (NeoFilm's built-in **Settings → About & Support → Reset All Settings** also clears saved zoom/flash cleanly.)
+- **How to Verify:**
+  1. Ensure **Remember zoom** and **Remember flash** are `ON`.
+  2. Set zoom to `2.0x` and enable flash on the rear camera.
+  3. Force-close NeoFilm and relaunch — confirm zoom restores to `2.0x` and flash remains enabled.
+  4. Switch to the front camera and confirm no crash and proper lens clamping.
+  5. Toggle **Remember flash** `OFF`, force-close, and relaunch — confirm flash resets to default off while zoom still restores.
+
+---
+
+## Feature 5: Camera Hardware Diagnostics (`Camera hardware info`)
+
+- **Exact Navigation Paths:**
+  - `NeoFilm → Settings → FilmCraft → CAMERA HARDWARE` (**OPEN HARDWARE DIAGNOSTICS** & **COPY HARDWARE REPORT** buttons)
+  - `NeoFilm → Settings → ABOUT & SUPPORT → VERSION` (subtitle shows `v1.6.5  •  Camera Info`)
+- **Available Controls:**
+  - **OPEN HARDWARE DIAGNOSTICS:** Opens the read-only `Camera2` hardware diagnostics modal showing real device sensors, logical/physical lens IDs, focal lengths, apertures, sensor sizes, OIS/EIS modes, RAW (`DNG`) & manual control capabilities, ISO/shutter speed ranges, max JPEG/RAW resolutions, and Android Camera2 Extensions.
+  - **COPY HARDWARE REPORT:** Copies the full formatted diagnostics report directly to the Android clipboard and displays a confirmation toast.
+- **Default Values:** Read-only hardware query (no synthetic spoofing).
+- **Immediate vs Restart:** **Applies immediately.**
+- **How to Verify:**
+  1. Tap **OPEN HARDWARE DIAGNOSTICS** in FilmCraft settings (and also tap **VERSION** in Settings → About & Support).
+  2. Confirm your Samsung Galaxy A35's real Camera2 logical/physical cameras load cleanly without lag or crashes.
+  3. Tap **COPY HARDWARE REPORT** and paste into a notes app to verify the complete text report.
+
+---
+
+## Feature 6: Analog Imperfections (`Analog imperfections`)
+
+- **Exact Navigation Path:** `NeoFilm → Settings → FilmCraft → ANALOG IMPERFECTIONS`
+- **Available Settings & Defaults:**
+
+| Setting | Range / Choices | Default | What It Changes |
+|---|---|---|---|
+| **Enable analog imperfections** | Master switch (`ON` / `OFF`) | `ON` | Globally turns all organic analog post-processing on or off. |
+| **Intensity** | `0%` – `100%` slider | `35%` | Master strength of all enabled analog effects (`0%` disables output; `35%` = subtle classic 35mm). |
+| **Color drift** | Switch (`ON` / `OFF`) | `ON` | Adds subtle per-shot warm amber, cool cyan-green, soft rose, or archival paper emulsion shift. |
+| **Organic dust** | Switch (`ON` / `OFF`) | `ON` | Adds resolution-scaled micro-dust specks, delicate cellulose lint fibers, and occasional subtle film-transport hairlines (at >=45% intensity). |
+| **Edge patina** | Switch (`ON` / `OFF`) | `ON` | Adds asymmetric warm edge light-seal patina along one edge/corner. |
+| **Optical vignette** | Switch (`ON` / `OFF`) | `ON` | Adds subtle off-center vintage rangefinder corner falloff. |
+| **Randomize every render** | Switch (`ON` / `OFF`) | `OFF` | When `OFF`, each shot's imperfections stay deterministic per timestamp/seed across Darkroom re-renders while varying shot-to-shot. When `ON`, regenerates fresh aging on every Darkroom preview or export. |
+
+- **Immediate vs Restart:** **Applies immediately** on the next captured photo or Darkroom edit/export. (Small thumbnail swatches `<160px` are automatically skipped to keep pickers crisp; effects run pre-border so Polaroid/film frame borders stay clean.)
+- **How to Verify:**
+  1. Set **Intensity** to `80%`, capture two consecutive shots — inspect them in Studio/Darkroom and verify visible warm edge patina, subtle off-center vignette, organic dust/fibers, and shot-to-shot variation.
+  2. Toggle **Enable analog imperfections** `OFF`, capture a third shot — confirm completely clean native NeoFilm rendering.
+  3. Re-enable at `35%` and verify Darkroom frame borders remain unaffected by dust or patina.
+
+---
+
+## Feature 7: Free-Only Mode (`Free-only mode`)
+
+- **Exact Navigation Path:** `NeoFilm → Settings → FilmCraft → FREE-ONLY MODE`
+- **Entitlement Safety Guarantee:** Free-only mode **never alters** NeoFilm's real subscription state and never unlocks Pro/VIP features for free. It passively observes your read-only `isProUser` status: if a legitimately purchased Pro entitlement is active, Free-only mode pauses automatically so all Pro features stay available. **Restore Purchases** (`NeoFilm → Settings → ABOUT & SUPPORT → Restore Purchases`) always remains visible and functional.
+- **Available Settings & Defaults (All enabled by default for non-Pro users):**
+
+| Setting | Default | What It Changes |
+|---|---|---|
+| **Enable Free-only mode** | `ON` | Master toggle for all Free-only mode UI decluttering rules below. |
+| **Hide Pro promotional popups** | `ON` | Suppresses automatic onboarding paywall pushes and unsolicited paywall popups from Camera, Darkroom, and Studio while keeping onboarding-to-camera navigation intact. |
+| **Hide upgrade banners** | `ON` | Hides the large `NEOFILM PRO / UPGRADE NOW` upgrade banner card at the top of Settings. |
+| **Hide locked film presets** | `ON` | Filters Pro-locked film stocks and empty mood tabs out of both the **Camera Film Selector** and **Darkroom Film Picker**, leaving only usable free stocks and your custom recipes. |
+| **Hide unavailable Recipe Lab controls** | `ON` | Hides the Pro-only **Import LUT** button in the Film/Recipe drawer header and hides the Recipe Lab **SAVE** button once you have already used your 1 free custom recipe slot (keeping `SAVE` visible when you have 0 custom recipes). |
+| **Hide unavailable Darkroom features** | `ON` | Hides the Pro-only **Import .CUBE LUT** option from Darkroom's overflow menu while keeping Share, Photo Info, Copy/Paste Edits, Save as Preset, and Reset Edits intact. |
+| **Hide prominent upgrade buttons** | `ON` | Hides Pro-only **Custom Stamp** in Settings → Storage & Export and hides locked Pro tiles in Settings → Hardware & Finish (Body Finish, Shutter Button, LCD Counter) and Settings → Sound & Haptics (Shutter Sound Profile). |
+| **Remove redundant premium badges** | `ON` | Removes `R.drawable.pro` crown/badge icons across Camera, Film Selector, Darkroom, Studio, and Settings, plus gold `PRO` text pills. |
+| **Remove empty spaces** | `ON` | Collapses adjacent spacers, dividers (such as the Custom Stamp divider), and empty carousel slots so no blank gaps or empty cards remain. |
+
+- **Immediate vs Restart:** **Reopen the screen or restart NeoFilm** after toggling Free-only mode options so cached Jetpack Compose lists and remembered UI state refresh everywhere. (Popup suppression and badge/banner checks take effect immediately on next composition or trigger.)
+- **How to Verify:**
+  1. Open `NeoFilm → Settings`: confirm the **NEOFILM PRO** upgrade banner is gone with no blank gap, **Custom Stamp** and its trailing divider are hidden in Storage & Export, locked Pro finishes/buttons/counters/shutter sounds are hidden, **FILMCRAFT** is visible at the top, and **Restore Purchases** is still present in About & Support.
+  2. Open the **Film Selector** in Camera and **Film** tab in Darkroom: confirm only usable free stocks and non-empty mood tabs appear, and the Pro **Import LUT** header button is hidden.
+  3. Open **Recipe Lab**: confirm all free sliders (`EMULSION`, `FLAWS`, `LEAKS`) work normally; if you have 0 custom recipes, `SAVE` is visible; once 1 custom recipe exists, `SAVE` hides cleanly.
+  4. Open **Darkroom → Overflow Menu (`⋮`)**: confirm **Import .CUBE LUT** is hidden while all free actions remain clickable.
+  5. Open **Studio**: confirm single-photo export works cleanly with no stray Pro badge or extra gap beside button text.
+  6. Disable **Enable Free-only mode** in FilmCraft settings, close and reopen Settings/Film Selector (or restart NeoFilm), and verify all stock NeoFilm Pro prompts/presets return cleanly.
+
+---
+
+## Compatibility with Third-Party Morphe Patches (e.g. Doom's Patches)
+
+- **Clean Separation:** FilmCraft does **not** bundle, modify, or replace any third-party patches (such as Doom's Morphe patches), and FilmCraft itself strictly preserves NeoFilm's purchase entitlement checks and Google Play PairIP (`com.pairip.*`).
+- **Using FilmCraft Alongside Doom's Patches in Morphe Manager:**
+  - Load `patches-1.1.0.mpp` alongside your separate third-party `.mpp` bundle in Morphe Manager targeting the same unmodified NeoFilm `1.6.5` `.xapk`.
+  - **No known hook collisions** with general PairIP/signature/launch compatibility patches — FilmCraft never edits `com.pairip.*`, `AndroidManifest.xml` permissions, or native `.so` libraries.
+  - **Watch-outs if mixing with other UI or entitlement patches:**
+    - If another third-party bundle alters `isProUser` to `true`, FilmCraft's **Free-only mode** automatically detects `isProUser == true` and pauses itself so it will not hide unlocked features.
+    - Avoid enabling two different patches from separate bundles that both modify the exact same NeoFilm Settings card or MediaStore export method (`pa.a.u`), as competing bytecode injections on the same method may conflict.

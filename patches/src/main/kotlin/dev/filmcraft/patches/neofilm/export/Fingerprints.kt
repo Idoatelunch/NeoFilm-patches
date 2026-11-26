@@ -113,11 +113,3 @@ internal object SetSelectedFilmIdFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/String;", "L")
 )
-
-internal object ExportHookPatternGetterFingerprint : Fingerprint(
-    definingClass = "Ldev/filmcraft/extension/neofilm/ExportFilenameHook;",
-    name = "getFilenamePattern",
-    isStatic = true,
-    returnType = "Ljava/lang/String;",
-    parameters = emptyList()
-)

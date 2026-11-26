@@ -21,38 +21,48 @@ import java.util.Random;
  *   2. Asymmetric aged-film edge patina / micro light-seal bleed
  *   3. Subtle off-center vintage rangefinder optical corner falloff
  *   4. Resolution-scaled organic micro-dust, cellulose fibers, and hairline specks
+ *
+ * Reads live runtime toggles and intensity from {@link NeoFilmPrefs} so changes
+ * made in FilmCraft Settings apply immediately on the next captured photo or
+ * Darkroom render.
  */
 @SuppressWarnings("unused")
 public final class AnalogImperfectionsEngine {
     private AnalogImperfectionsEngine() {
     }
 
-    // Patch-time configurable getters (overridden via Morphe returnEarly)
+    public static boolean isEnabled() {
+        return NeoFilmPrefs.isAnalogEnabled();
+    }
+
     public static int getIntensity() {
-        return 35;
+        return NeoFilmPrefs.getAnalogIntensity();
     }
 
     public static boolean isColorDriftEnabled() {
-        return true;
+        return NeoFilmPrefs.isAnalogColorDriftEnabled();
     }
 
     public static boolean isOrganicDustEnabled() {
-        return true;
+        return NeoFilmPrefs.isAnalogOrganicDustEnabled();
     }
 
     public static boolean isEdgePatinaEnabled() {
-        return true;
+        return NeoFilmPrefs.isAnalogEdgePatinaEnabled();
     }
 
     public static boolean isOpticalVignetteEnabled() {
-        return true;
+        return NeoFilmPrefs.isAnalogOpticalVignetteEnabled();
     }
 
     public static boolean isRandomizeEveryRender() {
-        return false;
+        return NeoFilmPrefs.isAnalogRandomizeEveryRender();
     }
 
     public static void apply(Bitmap bitmap, Long timestamp, int grainSeed) {
+        if (!isEnabled()) {
+            return;
+        }
         if (bitmap == null || bitmap.isRecycled() || !bitmap.isMutable()) {
             return;
         }
@@ -111,7 +121,6 @@ public final class AnalogImperfectionsEngine {
     }
 
     private static void applyEmulsionColorDrift(Canvas canvas, float w, float h, float strength, Random rng) {
-        // Choose subtle authentic film-batch cast: warm amber, aged ochre, cool tungsten, or faint green-magenta shift
         int profile = rng.nextInt(4);
         int r, g, b;
         switch (profile) {
@@ -129,7 +138,6 @@ public final class AnalogImperfectionsEngine {
                 break;
         }
 
-        // Subtle wash (alpha ~4..24) so original film LUT colors remain faithful
         float jitter = 0.65f + rng.nextFloat() * 0.7f;
         int alpha = clampInt(Math.round(18f * strength * jitter), 3, 28);
         Paint wash = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -139,7 +147,6 @@ public final class AnalogImperfectionsEngine {
     }
 
     private static void applyVintageOpticalVignette(Canvas canvas, float w, float h, float strength, Random rng) {
-        // Slight off-center optical axis shift (+/- 3.5%) like vintage rangefinder lenses
         float cx = w * (0.5f + (rng.nextFloat() - 0.5f) * 0.07f);
         float cy = h * (0.5f + (rng.nextFloat() - 0.5f) * 0.07f);
         float radius = (float) Math.hypot(w * 0.5f, h * 0.5f) * (1.06f + rng.nextFloat() * 0.12f);
@@ -163,29 +170,27 @@ public final class AnalogImperfectionsEngine {
     }
 
     private static void applyAgedEdgePatina(Canvas canvas, float w, float h, float strength, Random rng) {
-        // Subtle asymmetric aged-emulsion warm bleed along one edge or corner
         int edge = rng.nextInt(4);
         float depth = (0.14f + rng.nextFloat() * 0.14f);
         int peakAlpha = clampInt(Math.round((26f + rng.nextFloat() * 26f) * strength), 6, 68);
         int midAlpha = clampInt(Math.round(peakAlpha * 0.42f), 2, 32);
 
-        // Warm amber-terracotta patina tones
         int c0 = Color.argb(peakAlpha, 248, 152, 64);
         int c1 = Color.argb(midAlpha, 224, 92, 36);
         int c2 = Color.argb(0, 180, 50, 20);
 
         float x0, y0, x1, y1;
         switch (edge) {
-            case 0: // Left edge
+            case 0:
                 x0 = 0f; y0 = 0f; x1 = w * depth; y1 = h * (rng.nextFloat() * 0.12f);
                 break;
-            case 1: // Right edge
+            case 1:
                 x0 = w; y0 = 0f; x1 = w * (1f - depth); y1 = h * (rng.nextFloat() * 0.12f);
                 break;
-            case 2: // Top edge
+            case 2:
                 x0 = 0f; y0 = 0f; x1 = w * (rng.nextFloat() * 0.12f); y1 = h * depth;
                 break;
-            default: // Bottom edge
+            default:
                 x0 = 0f; y0 = h; x1 = w * (rng.nextFloat() * 0.12f); y1 = h * (1f - depth);
                 break;
         }
@@ -204,7 +209,6 @@ public final class AnalogImperfectionsEngine {
     private static void applyOrganicDustAndFibers(Canvas canvas, float w, float h, float strength, Random rng) {
         float scale = Math.max(0.6f, Math.min(4.0f, Math.min(w, h) / 1000.0f));
 
-        // 1. Delicate micro-dust motes (mostly near edges and mid-frame, varied luminance)
         int speckCount = clampInt(Math.round((10f + 26f * strength) * Math.min(scale, 2.2f)), 4, 64);
         Paint speckPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         speckPaint.setStyle(Paint.Style.FILL);
@@ -223,7 +227,6 @@ public final class AnalogImperfectionsEngine {
             canvas.drawCircle(x, y, r, speckPaint);
         }
 
-        // 2. Curved organic cellulose micro-fibers (2 to 5 delicate lint strands)
         int fiberCount = clampInt(Math.round(1.5f + 3.5f * strength), 1, 6);
         Paint fiberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         fiberPaint.setStyle(Paint.Style.STROKE);
@@ -252,7 +255,6 @@ public final class AnalogImperfectionsEngine {
             canvas.drawPath(path, fiberPaint);
         }
 
-        // 3. Occasional subtle film-transport hairline when intensity >= 45%
         if (strength >= 0.45f && rng.nextFloat() < 0.65f) {
             Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             linePaint.setStyle(Paint.Style.STROKE);

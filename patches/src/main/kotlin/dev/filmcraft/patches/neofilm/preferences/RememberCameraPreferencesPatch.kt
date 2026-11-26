@@ -1,7 +1,6 @@
 package dev.filmcraft.patches.neofilm.preferences
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.patch
@@ -12,6 +11,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.shared.Constants
 
 private const val PREFS_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraPrefsHook;"
@@ -19,7 +19,7 @@ private const val PREFS_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraPre
 @Suppress("unused")
 val rememberCameraPreferencesPatch = patch(
     name = "Remember camera preferences",
-    description = "Preserves camera zoom ratio and flash toggle state across app launches (complementing NeoFilm's existing DataStore preferences). Respects hardware lens zoom limits, flash capability, and Reset All Settings.",
+    description = "Preserves camera zoom ratio and flash toggle state across app launches (complementing NeoFilm's existing DataStore preferences). Respects hardware lens zoom limits, flash capability, Reset All Settings, and live toggles in NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
@@ -29,23 +29,25 @@ val rememberCameraPreferencesPatch = patch(
         key = "rememberZoom",
         default = true,
         title = "Remember zoom ratio",
-        description = "Restores the last selected zoom ratio on startup (clamped safely to the active lens bounds)."
+        description = "Initial default for restoring the last selected zoom ratio on startup (clamped safely to the active lens bounds)."
     )
 
     val rememberFlash by booleanOption(
         key = "rememberFlash",
         default = true,
         title = "Remember flash state",
-        description = "Restores whether flash was enabled on startup (ignored automatically on lenses without flash)."
+        description = "Initial default for restoring whether flash was enabled on startup (ignored automatically on lenses without flash)."
     )
 
     execute {
         val persistZoom = rememberZoom != false
         val persistFlash = rememberFlash != false
 
-        if (!persistZoom && !persistFlash) {
-            return@execute
-        }
+        // Register patch installation & patch-time initial defaults in FilmCraftConfig.
+        // Hooks are always installed so both toggles can be changed live in FilmCraft Settings.
+        setFilmCraftConfigBoolean("isPreferencesPatchInstalled", true)
+        setFilmCraftConfigBoolean("defaultRememberZoom", persistZoom)
+        setFilmCraftConfigBoolean("defaultRememberFlash", persistFlash)
 
         // 1. Dynamically discover CameraUiState class, its isFlashEnabled & zoomRatio fields,
         //    and their exact constructor parameter slot offsets (zero hardcoded obfuscated names).
@@ -90,7 +92,6 @@ val rememberCameraPreferencesPatch = patch(
                     val ref = insn.reference as? FieldReference ?: continue
                     if (ref.definingClass == uiStateClass.type && ref.name == fieldName) {
                         var srcReg = insn.registerA
-                        // If value was moved from a parameter register just prior (move/from16 vX, pY), trace it back.
                         if (srcReg < ctorFirstParamReg && i > 0) {
                             val prev = ctorInsns[i - 1]
                             if (prev is TwoRegisterInstruction && prev.registerA == srcReg) {
@@ -109,7 +110,7 @@ val rememberCameraPreferencesPatch = patch(
         val flashParamOffset = findParamSlotOffsetForField(flashFieldName)
         val zoomParamOffset = findParamSlotOffsetForField(zoomFieldName)
 
-        // 2. Patch CameraViewModel.<init> so initial CameraUiState has restored zoom & flash
+        // 2. Patch CameraViewModel.<init> so initial CameraUiState restores zoom & flash when enabled
         CameraViewModelInitFingerprint.method.apply {
             val vmInsns = implementation!!.instructions.toList()
             val invokeIdx = vmInsns.indexOfFirst { insn ->
@@ -128,17 +129,15 @@ val rememberCameraPreferencesPatch = patch(
             val flashArgReg = ctorCallRegs[flashParamOffset]
             val zoomArgReg = ctorCallRegs[zoomParamOffset]
 
-            val smali = buildString {
-                if (persistFlash) {
-                    appendLine("invoke-static/range { v$flashArgReg .. v$flashArgReg }, $PREFS_HOOK_CLASS->getInitialFlash(Z)Z")
-                    appendLine("move-result v$flashArgReg")
-                }
-                if (persistZoom) {
-                    appendLine("invoke-static/range { v$zoomArgReg .. v$zoomArgReg }, $PREFS_HOOK_CLASS->getInitialZoom(F)F")
-                    appendLine("move-result v$zoomArgReg")
-                }
-            }
-            addInstructions(invokeIdx, smali)
+            addInstructions(
+                invokeIdx,
+                """
+                    invoke-static/range { v$flashArgReg .. v$flashArgReg }, $PREFS_HOOK_CLASS->getInitialFlash(Z)Z
+                    move-result v$flashArgReg
+                    invoke-static/range { v$zoomArgReg .. v$zoomArgReg }, $PREFS_HOOK_CLASS->getInitialZoom(F)F
+                    move-result v$zoomArgReg
+                """
+            )
         }
 
         // 3. Patch CameraManagerImpl.<init> so initial targetZoomRatio & isFlashEnabled match restored values
@@ -147,38 +146,32 @@ val rememberCameraPreferencesPatch = patch(
             val iputInsn = match.instructionMatches.first().getInstruction<TwoRegisterInstruction>()
             val zoomReg = iputInsn.registerA
             val thisReg = iputInsn.registerB
-            val smali = buildString {
-                if (persistFlash) {
-                    appendLine("const/4 v$zoomReg, 0x0")
-                    appendLine("invoke-static/range { v$zoomReg .. v$zoomReg }, $PREFS_HOOK_CLASS->getInitialFlash(Z)Z")
-                    appendLine("move-result v$zoomReg")
-                    appendLine("iput-boolean v$zoomReg, v$thisReg, Lcom/zerodev/neofilm/data/camera/CameraManagerImpl;->isFlashEnabled:Z")
-                    appendLine("const/high16 v$zoomReg, 0x3f800000")
-                }
-                if (persistZoom) {
-                    appendLine("invoke-static/range { v$zoomReg .. v$zoomReg }, $PREFS_HOOK_CLASS->getInitialZoom(F)F")
-                    appendLine("move-result v$zoomReg")
-                }
-            }
-            match.method.addInstructions(iputIndex, smali)
-        }
-
-        // 4. Persist zoom & flash changes whenever CameraManagerImpl receives updates
-        if (persistZoom) {
-            CameraManagerSetZoomRatioFingerprint.method.addInstructions(
-                0,
-                "invoke-static/range { p1 .. p1 }, $PREFS_HOOK_CLASS->onZoomChanged(F)V"
+            match.method.addInstructions(
+                iputIndex,
+                """
+                    const/4 v$zoomReg, 0x0
+                    invoke-static/range { v$zoomReg .. v$zoomReg }, $PREFS_HOOK_CLASS->getInitialFlash(Z)Z
+                    move-result v$zoomReg
+                    iput-boolean v$zoomReg, v$thisReg, Lcom/zerodev/neofilm/data/camera/CameraManagerImpl;->isFlashEnabled:Z
+                    const/high16 v$zoomReg, 0x3f800000
+                    invoke-static/range { v$zoomReg .. v$zoomReg }, $PREFS_HOOK_CLASS->getInitialZoom(F)F
+                    move-result v$zoomReg
+                """
             )
         }
 
-        if (persistFlash) {
-            CameraManagerSetFlashEnabledFingerprint.method.addInstructions(
-                0,
-                "invoke-static/range { p1 .. p1 }, $PREFS_HOOK_CLASS->onFlashChanged(Z)V"
-            )
-        }
+        // 4. Persist zoom & flash changes whenever CameraManagerImpl receives updates (checked live in CameraPrefsHook)
+        CameraManagerSetZoomRatioFingerprint.method.addInstructions(
+            0,
+            "invoke-static/range { p1 .. p1 }, $PREFS_HOOK_CLASS->onZoomChanged(F)V"
+        )
 
-        // 5. Clear remembered preferences when user triggers "Reset All Settings"
+        CameraManagerSetFlashEnabledFingerprint.method.addInstructions(
+            0,
+            "invoke-static/range { p1 .. p1 }, $PREFS_HOOK_CLASS->onFlashChanged(Z)V"
+        )
+
+        // 5. Clear remembered preferences when user triggers NeoFilm's "Reset All Settings"
         ResetAllSettingsFingerprint.method.addInstructions(
             0,
             "invoke-static {}, $PREFS_HOOK_CLASS->onResetAllSettings()V"

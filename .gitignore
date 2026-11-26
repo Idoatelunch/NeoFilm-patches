@@ -143,3 +143,4 @@ local.properties
 *.p12
 work/
 delivery/
+delivery-*/

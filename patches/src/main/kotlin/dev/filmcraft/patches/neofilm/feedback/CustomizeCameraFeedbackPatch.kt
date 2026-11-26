@@ -2,23 +2,23 @@ package dev.filmcraft.patches.neofilm.feedback
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.registersUsed
-import app.morphe.patcher.util.returnEarly
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
 import dev.filmcraft.patches.shared.Constants
 
 private const val FEEDBACK_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraFeedbackHook;"
 
-private fun Float.toHexBits(): String = "0x" + java.lang.Integer.toHexString(java.lang.Float.floatToRawIntBits(this))
-
 @Suppress("unused")
 val customizeCameraFeedbackPatch = patch(
     name = "Customize camera feedback",
-    description = "Configure shutter audio volume and playback pitch, optionally mute the film-roll reload sound, and customize mechanical shutter haptic strength.",
+    description = "Configure shutter audio volume and playback pitch, optionally mute the film-roll reload sound, and customize mechanical shutter haptic strength. Patch-time options serve as initial defaults and can be adjusted live inside NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
@@ -35,7 +35,7 @@ val customizeCameraFeedbackPatch = patch(
             "Muted (0%)" to 0
         ),
         title = "Shutter volume (%)",
-        description = "Relative playback volume percentage for shutter sounds (0 to 100).",
+        description = "Initial default playback volume percentage for shutter sounds (0 to 100).",
         validator = { it != null && it in 0..100 }
     )
 
@@ -48,7 +48,7 @@ val customizeCameraFeedbackPatch = patch(
             "Crisp fast (115%)" to 115
         ),
         title = "Shutter playback pitch (%)",
-        description = "SoundPool playback speed/pitch percentage for shutter audio (50 to 150).",
+        description = "Initial default SoundPool playback speed/pitch percentage for shutter audio (50 to 150).",
         validator = { it != null && it in 50..150 }
     )
 
@@ -56,7 +56,7 @@ val customizeCameraFeedbackPatch = patch(
         key = "disableReloadSound",
         default = false,
         title = "Mute film-roll reload sound",
-        description = "Silences the reload sound when switching film rolls while preserving shutter sounds."
+        description = "Initial default for silencing the reload sound when switching film rolls while preserving shutter sounds."
     )
 
     val hapticStyle by stringOption(
@@ -69,13 +69,13 @@ val customizeCameraFeedbackPatch = patch(
             "Off (Disable custom shutter haptics)" to "off"
         ),
         title = "Mechanical haptic profile",
-        description = "Customizes the haptic vibration style triggered by shutter and mechanical controls.",
+        description = "Initial default haptic vibration style triggered by shutter and mechanical controls.",
         validator = { it in setOf("default", "light", "heavy", "off") }
     )
 
     execute {
-        val vol = ((shutterVolumePercent ?: 75).coerceIn(0, 100)) / 100.0f
-        val pitch = ((shutterPitchPercent ?: 100).coerceIn(50, 150)) / 100.0f
+        val volPct = (shutterVolumePercent ?: 75).coerceIn(0, 100)
+        val pitchPct = (shutterPitchPercent ?: 100).coerceIn(50, 150)
         val muteReload = disableReloadSound == true
         val hapticCode = when (hapticStyle) {
             "light" -> 1
@@ -84,7 +84,15 @@ val customizeCameraFeedbackPatch = patch(
             else -> 0
         }
 
-        fun applySoundPoolTuning(fingerprint: Fingerprint, volume: Float, rate: Float) {
+        // 1. Register patch installation & patch-time initial defaults in FilmCraftConfig
+        setFilmCraftConfigBoolean("isFeedbackPatchInstalled", true)
+        setFilmCraftConfigInt("defaultShutterVolumePercent", volPct)
+        setFilmCraftConfigInt("defaultShutterPitchPercent", pitchPct)
+        setFilmCraftConfigBoolean("defaultDisableReloadSound", muteReload)
+        setFilmCraftConfigInt("defaultHapticStyle", hapticCode)
+
+        // 2. Hook shutter & preview playback to read live volume & pitch from NeoFilmPrefs
+        fun applyLiveSoundPoolTuning(fingerprint: Fingerprint, applyPitch: Boolean) {
             val playMatch = fingerprint.instructionMatches.first()
             val regs = playMatch.instruction.registersUsed
             // invoke-virtual/range { soundPool, soundId, leftVol, rightVol, priority, loop, rate }
@@ -92,35 +100,42 @@ val customizeCameraFeedbackPatch = patch(
             val rightVolReg = regs[3]
             val rateReg = regs[6]
 
-            fingerprint.method.addInstructions(
-                playMatch.index,
-                """
-                    const v$leftVolReg, ${volume.toHexBits()}
-                    const v$rightVolReg, ${volume.toHexBits()}
-                    const v$rateReg, ${rate.toHexBits()}
-                """
-            )
+            val smali = buildString {
+                appendLine("invoke-static {}, $FEEDBACK_HOOK_CLASS->getShutterVolume()F")
+                appendLine("move-result v$leftVolReg")
+                appendLine("move/from16 v$rightVolReg, v$leftVolReg")
+                if (applyPitch) {
+                    appendLine("invoke-static {}, $FEEDBACK_HOOK_CLASS->getShutterPitch()F")
+                    appendLine("move-result v$rateReg")
+                }
+            }
+            fingerprint.method.addInstructions(playMatch.index, smali)
         }
 
-        applySoundPoolTuning(PlayShutterSoundFingerprint, vol, pitch)
-        applySoundPoolTuning(PreviewShutterSoundFingerprint, vol, pitch)
+        applyLiveSoundPoolTuning(PlayShutterSoundFingerprint, applyPitch = true)
+        applyLiveSoundPoolTuning(PreviewShutterSoundFingerprint, applyPitch = true)
 
-        if (muteReload) {
-            PlayReloadSoundFingerprint.method.returnEarly()
-        } else {
-            applySoundPoolTuning(PlayReloadSoundFingerprint, vol, 1.0f)
-        }
+        // 3. Hook playReloadSound: apply live volume bottom-up, then live mute guard at index 0
+        applyLiveSoundPoolTuning(PlayReloadSoundFingerprint, applyPitch = false)
+        PlayReloadSoundFingerprint.method.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {}, $FEEDBACK_HOOK_CLASS->isReloadSoundMuted()Z
+                move-result v0
+                if-eqz v0, :filmcraft_play_reload
+                return-void
+                :filmcraft_play_reload
+                nop
+            """
+        )
 
-        val hapticMethod = MechanicalHapticHelperFingerprint.method
-        if (hapticCode != 0) {
-            hapticMethod.addInstructions(
-                0,
-                """
-                    const/4 v0, $hapticCode
-                    invoke-static { p0, v0 }, $FEEDBACK_HOOK_CLASS->performCustomHaptic(Landroid/view/View;I)V
-                    return-void
-                """
-            )
-        }
+        // 4. Always delegate mechanical haptics to live runtime selector
+        MechanicalHapticHelperFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0 }, $FEEDBACK_HOOK_CLASS->performLiveHaptic(Landroid/view/View;)V
+                return-void
+            """
+        )
     }
 }

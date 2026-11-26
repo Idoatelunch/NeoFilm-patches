@@ -61,6 +61,26 @@ public final class CameraInfoDialog {
         return originalSubtitle + "  •  Camera Info";
     }
 
+    public static void copyReportToClipboard(Context context) {
+        if (context == null) {
+            return;
+        }
+        Activity activity = findActivity(context);
+        Context target = activity != null ? activity : context;
+        try {
+            String report = buildHardwareReport(target);
+            ClipboardManager cm = (ClipboardManager) target.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("NeoFilm Camera Hardware Info", report));
+                Toast.makeText(target, "Camera hardware report copied to clipboard", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(target, "Clipboard unavailable", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception e) {
+            Toast.makeText(target, "Failed to copy camera report", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public static void show(Context context) {
         if (context == null) {
             return;

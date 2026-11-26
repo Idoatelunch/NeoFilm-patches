@@ -1,35 +1,23 @@
 package dev.filmcraft.patches.neofilm.export
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.registersUsed
-import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigString
 import dev.filmcraft.patches.shared.Constants
 
 private const val EXPORT_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/ExportFilenameHook;"
 
-private fun escapeSmaliString(value: String): String = buildString(value.length) {
-    for (ch in value) {
-        when (ch) {
-            '\\' -> append("\\\\")
-            '"' -> append("\\\"")
-            '\n' -> append("\\n")
-            '\r' -> append("\\r")
-            '\t' -> append("\\t")
-            else -> append(ch)
-        }
-    }
-}
-
 @Suppress("unused")
 val customExportFilenamesPatch = patch(
     name = "Custom export filenames",
-    description = "Customize exported photo filenames using {date}, {time}, {yyyy}, {MM}, {dd}, {HH}, {mm}, {ss}, {preset}, {seq}, {source}, and {ts} placeholders, plus optional gallery subfolder and JPEG quality.",
+    description = "Customize exported photo filenames using {date}, {time}, {yyyy}, {MM}, {dd}, {HH}, {mm}, {ss}, {preset}, {seq}, {source}, and {ts} placeholders, plus gallery album and JPEG quality. Patch-time options serve as initial defaults and can be changed live in NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
@@ -45,7 +33,7 @@ val customExportFilenamesPatch = patch(
             "Compact Timestamp + Source" to "NF_{date}_{time}_{source}_{seq}"
         ),
         title = "Export naming template",
-        description = "Template for exported photo names. Supported placeholders: {date}, {time}, {yyyy}, {MM}, {dd}, {HH}, {mm}, {ss}, {preset}, {seq}, {source}, {ts}.",
+        description = "Initial default template for exported photo names. Supported placeholders: {date}, {time}, {yyyy}, {MM}, {dd}, {HH}, {mm}, {ss}, {preset}, {seq}, {source}, {ts}.",
         validator = { it != null && it.trim().isNotEmpty() && !it.contains('/') && !it.contains('\\') }
     )
 
@@ -58,7 +46,7 @@ val customExportFilenamesPatch = patch(
             "Pictures/FilmRoll" to "Pictures/FilmRoll"
         ),
         title = "Gallery album directory",
-        description = "MediaStore relative directory on Android 10+. Must begin with Pictures/ or DCIM/.",
+        description = "Initial default MediaStore relative directory on Android 10+. Must begin with Pictures/ or DCIM/.",
         validator = { dir ->
             if (dir == null) return@stringOption false
             val trimmed = dir.trim().trimEnd('/')
@@ -77,7 +65,7 @@ val customExportFilenamesPatch = patch(
             "Compact (85)" to 85
         ),
         title = "JPEG export quality",
-        description = "Compression quality (70 to 100) for camera, Darkroom, and Studio JPEG exports.",
+        description = "Initial default compression quality (70 to 100) for camera, Darkroom, and Studio JPEG exports.",
         validator = { it != null && it in 70..100 }
     )
 
@@ -85,10 +73,12 @@ val customExportFilenamesPatch = patch(
         val pattern = (nameTemplate ?: "NeoFilm_{date}_{time}_{preset}_{seq}").trim()
         val folder = (exportAlbum ?: "Pictures/NeoFilm").trim().trimEnd('/')
         val quality = (jpegQuality ?: 95).coerceIn(70, 100)
-        val escapedFolder = escapeSmaliString(folder)
 
-        // 1. Bake chosen pattern into ExportFilenameHook.getFilenamePattern()
-        ExportHookPatternGetterFingerprint.method.returnEarly(pattern)
+        // 1. Register patch installation & patch-time defaults in FilmCraftConfig
+        setFilmCraftConfigBoolean("isExportPatchInstalled", true)
+        setFilmCraftConfigString("defaultExportTemplate", pattern)
+        setFilmCraftConfigString("defaultExportAlbum", folder)
+        setFilmCraftConfigInt("defaultJpegQuality", quality)
 
         // 2. Track active film preset in FilmToneEngine.applyFilmFilter and SettingsRepositoryImpl.setSelectedFilmId
         FilmToneEngineApplyFilterFingerprint.method.addInstructions(
@@ -105,8 +95,8 @@ val customExportFilenamesPatch = patch(
             "invoke-static/range { p1 .. p1 }, $EXPORT_HOOK_CLASS->recordPresetId(Ljava/lang/String;)V"
         )
 
-        // 3. Patch central JPEG exporter (pa.a.u): filename, JPEG quality, and subfolder.
-        // Apply bottom-to-top so instruction indexes remain valid!
+        // 3. Patch central JPEG exporter (pa.a.u) dynamically for filename, JPEG quality, and album.
+        //    Apply bottom-to-top so instruction indexes remain valid.
         CentralGalleryExportFingerprint.let { match ->
             val qualityMatch = match.instructionMatches[1]
             val folderMatch = match.instructionMatches[4]
@@ -115,12 +105,20 @@ val customExportFilenamesPatch = patch(
             val qualityReg = qualityMatch.getInstruction<OneRegisterInstruction>().registerA
 
             match.method.apply {
-                if (folder != "Pictures/NeoFilm") {
-                    replaceInstruction(folderMatch.index, "const-string v$folderReg, \"$escapedFolder\"")
-                }
-                if (quality != 95) {
-                    replaceInstruction(qualityMatch.index, "const/16 v$qualityReg, $quality")
-                }
+                addInstructions(
+                    folderMatch.index + 1,
+                    """
+                        invoke-static {}, $EXPORT_HOOK_CLASS->getExportAlbum()Ljava/lang/String;
+                        move-result-object v$folderReg
+                    """
+                )
+                addInstructions(
+                    qualityMatch.index + 1,
+                    """
+                        invoke-static {}, $EXPORT_HOOK_CLASS->getJpegQuality()I
+                        move-result v$qualityReg
+                    """
+                )
                 addInstructions(
                     0,
                     """
@@ -135,25 +133,24 @@ val customExportFilenamesPatch = patch(
             }
         }
 
-        // Helper for direct ContentValues.put("_display_name", nameReg) + relative_path hooks
+        // Helper for direct ContentValues.put("_display_name", nameReg) + dynamic album hooks
         fun patchDirectExporter(
             putDisplayNameIndex: Int,
             putDisplayNameRegs: List<Int>,
             folderIndex: Int,
             folderReg: Int,
             method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod,
-            sourceTag: String,
-            extension: String
+            sourceTag: String
         ) {
             // Bottom-to-top edits preserve instruction indices.
-            if (folder != "Pictures/NeoFilm") {
-                method.replaceInstruction(folderIndex, "const-string v$folderReg, \"$escapedFolder\"")
-            }
+            method.addInstructions(
+                folderIndex + 1,
+                """
+                    invoke-static {}, $EXPORT_HOOK_CLASS->getExportAlbum()Ljava/lang/String;
+                    move-result-object v$folderReg
+                """
+            )
             val valueReg = putDisplayNameRegs[2] // invoke-virtual { contentValues, keyReg, valueReg }
-            val keyReg = putDisplayNameRegs[1]
-            // Avoid clobbering contentValues (regs[0]) or keyReg (regs[1]) by using findFreeRegister or cloning?
-            // Even cleaner: invoke-static on valueReg + two fresh string consts via temporary registers!
-            // Let's use a 1-arg wrapper per sourceTag+extension so ZERO extra registers are needed!
             val helperMethod = when (sourceTag) {
                 "RAW" -> "formatDirectRawName"
                 "COLLAGE" -> "formatDirectCollageName"
@@ -178,8 +175,7 @@ val customExportFilenamesPatch = patch(
                 folderIndex = folderMatch.index,
                 folderReg = folderMatch.getInstruction<OneRegisterInstruction>().registerA,
                 method = match.method,
-                sourceTag = "RAW",
-                extension = ".dng"
+                sourceTag = "RAW"
             )
         }
 
@@ -193,8 +189,7 @@ val customExportFilenamesPatch = patch(
                 folderIndex = folderMatch.index,
                 folderReg = folderMatch.getInstruction<OneRegisterInstruction>().registerA,
                 method = match.method,
-                sourceTag = "CAM",
-                extension = ".jpg"
+                sourceTag = "CAM"
             )
         }
 
@@ -208,8 +203,7 @@ val customExportFilenamesPatch = patch(
                 folderIndex = folderMatch.index,
                 folderReg = folderMatch.getInstruction<OneRegisterInstruction>().registerA,
                 method = match.method,
-                sourceTag = "COLLAGE",
-                extension = ".jpg"
+                sourceTag = "COLLAGE"
             )
         }
     }

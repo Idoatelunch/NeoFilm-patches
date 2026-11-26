@@ -1,38 +1,45 @@
-# Testing & Verification Report
+# Testing & Verification Report (v1.1.0)
 
-This report clearly distinguishes between **static / compilation / patching verification completed on Mac** and **physical runtime verification pending on the Samsung Galaxy A35 5G (Android 17 / One UI 9)**.
+This report strictly separates **static, compilation, patching, and bytecode verification completed on Mac mini M1** from **physical on-device runtime testing pending on the Samsung Galaxy A35 5G (Android 17 / One UI 9)**.
 
 ---
 
-## 1. Completed Static, Build & Patching Tests (Mac mini M1)
+## 1. Completed Static, Build & Patching Tests (Mac mini M1 — v1.1.0)
 
-All tests below were executed locally against the verified unmodified Play-signed `NeoFilm_-_Vintage_Film_Camera_1.6.5_APKPure.xapk` (`com.zerodev.neofilm` v1.6.5, versionCode 52).
+All tests below were executed against the verified unmodified Play-signed `NeoFilm_-_Vintage_Film_Camera_1.6.5_APKPure.xapk` (`com.zerodev.neofilm` v`1.6.5`, `versionCode` `52`, `arm64-v8a` + `xxhdpi`) using `patches-1.1.0.mpp`.
 
 | Test | Command / Tool | Result | Details |
 |---|---|---|---|
-| **Clean Build + Android API 26 Check** | `./gradlew clean buildAndroid --offline` | **PASS** | Compiled `extensions/neofilm.mpe` (R8 release minification) + `patches-1.0.0.mpp` (134 KB); AnimalSniffer `checkAndroidApi` (API 26) passed with 0 violations. |
-| **Bundle Metadata & Option Type Audit** | `morphe list-patches --patches patches-1.0.0.mpp -d -p -v -o -i` | **PASS** | All 5 patches loaded cleanly; all option types verified (`String`, `Int`, `Boolean` — fixed initial Morphe Desktop `FILE` keyword heuristic & `Float`/`Double` CLI mismatch). |
-| **Solo Patch 1 (`Customize camera feedback`)** | `morphe patch --exclusive -e "Customize camera feedback" --validate` | **PASS** | All fingerprints matched uniquely; APK merged, compiled, and signed in 1.1s. |
-| **Solo Patch 2 (`Custom export filenames`)** | `morphe patch --exclusive -e "Custom export filenames" --validate` | **PASS** | All 7 fingerprints matched uniquely; APK merged, compiled, and signed in 1.2s. |
-| **Solo Patch 3 (`Remember camera preferences`)** | `morphe patch --exclusive -e "Remember camera preferences" --validate` | **PASS** | Dynamic `CameraUiState` field/parameter resolution succeeded; APK signed cleanly. |
-| **Solo Patch 4 (`Camera hardware info`)** | `morphe patch --exclusive -e "Camera hardware info" --validate` | **PASS** | Dynamic resolution of Settings About row, `Context` field, `clickable` helper, `Unit.INSTANCE`, and `ba.h` lambda succeeded in 47ms; APK signed cleanly. |
-| **Solo Patch 5 (`Analog imperfections`)** | `morphe patch --exclusive -e "Analog imperfections" --validate` | **PASS** | All 3 render branches in `FilmToneEngine$applyFilmFilter$2` matched and hooked at control-flow merge labels before frame border rendering. |
-| **Combined Suite (Default Options)** | `morphe patch --validate` (all 5 patches) | **PASS** | All 5 patches applied together in 1.3s; 15 modified classes + 45 extension classes compiled into `neofilm-1.6.5-patched-test.apk`. |
-| **Combined Suite (Non-Default Options)** | `morphe patch --validate` with custom `-O` values across all configurable patches | **PASS** | Zero warnings, zero errors (`shutterVolumePercent=45`, `shutterPitchPercent=85`, `disableReloadSound=true`, `hapticStyle=light`, `nameTemplate={yyyy}-{MM}-{dd}_{preset}_{seq}`, `exportAlbum=DCIM/NeoFilm`, `jpegQuality=90`, `intensity=55`, `randomizeEveryRender=true`). |
-| **Cross-DEX Hierarchy & D8/dexdump Verification** | `morphe patch --validate --verify-with-sdk ~/Library/Android/sdk` (default & custom builds) | **PASS (0 patch/extension issues)** | Verified all 3 DEX files against Android SDK 36; the 144 reported missing-class warnings come exclusively from NeoFilm's untouched original `com.revenuecat.purchases.amazon.*` optional Amazon IAP references (`com.amazon.device.iap.*`). Zero issues in any patched class or `dev.filmcraft.extension.*`. |
+| **Clean Build + Android API 26 Check** | `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon` | **PASS** | Compiled `extensions/neofilm.mpe` (R8 release minification) + `patches-1.1.0.mpp` (~220 KB); AnimalSniffer `checkAndroidApi` (API 26) passed with 0 violations. |
+| **Bundle Metadata & Option Type Audit** | `morphe list-patches --patches patches-1.1.0.mpp -d -p -v -o -i` | **PASS** | All 7 patches and all 23 options verified cleanly (`Int`, `Boolean`, `String` only — zero `Float` or accidental `File` picker heuristic triggers). |
+| **Solo Patch 1 (`FilmCraft settings`)** | `morphe patch --exclusive -e "FilmCraft settings" --validate` | **PASS** | Unique fingerprint matches on Settings modal, action badge lambda, plan card lambda, `LocalContext`, and shared `ba.h` sentinel dispatcher. |
+| **Solo Patch 2 (`Customize camera feedback`)** | `morphe patch --exclusive -e "Customize camera feedback" --validate` | **PASS** | Live `CameraFeedbackHook` getters injected in `playShutterSound`, `previewShutterSound`, `playReloadSound`, and `pa.a.n`. |
+| **Solo Patch 3 (`Custom export filenames`)** | `morphe patch --exclusive -e "Custom export filenames" --validate` | **PASS** | Dynamic filename, `getExportAlbum()`, and `getJpegQuality()` injected across `pa.a.u`, RAW DNG, `takePhoto`, and Collage exporters. |
+| **Solo Patch 4 (`Remember camera preferences`)** | `morphe patch --exclusive -e "Remember camera preferences" --validate` | **PASS** | Dynamic `CameraUiState` discovery + live toggle checks in `CameraPrefsHook`; integrates with `Reset All Settings`. |
+| **Solo Patch 5 (`Camera hardware info`)** | `morphe patch --exclusive -e "Camera hardware info" --validate` | **PASS** | Shared `settingsActionDispatcherPatch` sentinel `99` + clickable Settings → About → VERSION row verified solo without conflict. |
+| **Solo Patch 6 (`Analog imperfections`)** | `morphe patch --exclusive -e "Analog imperfections" --validate` | **PASS** | All 3 `FilmToneEngine$applyFilmFilter$2` render paths hooked pre-border; live master toggle & `0..100` intensity read from `NeoFilmPrefs`. |
+| **Solo Patch 7 (`Free-only mode`)** | `morphe patch --exclusive -e "Free-only mode" --validate` | **PASS** | All 15 fingerprints matched uniquely across Subscription Flow, Paywall Nav, ProBanner, `FilmMood`, Recipe Lab, Film Selector, Darkroom Menu, Settings cards/tiles, `painterResource`, Compose `Image`, and Studio buttons. |
+| **Combined Suite (All 7 Patches, Default Options)** | `morphe patch --validate` | **PASS** | All 7 patches applied together cleanly with 0 warnings and 0 errors (16 MB merged `arm64-v8a` APK). |
+| **Combined Suite (All 7 Patches, Custom Non-Default Options)** | `morphe patch --validate` with custom `-O` values across all configurable patches | **PASS** | Zero warnings, zero errors; JADX confirmed every custom value baked into `FilmCraftConfig.default*()` (`volume=45`, `pitch=85`, `disableReloadSound=true`, `haptic=heavy`, custom template, `DCIM/NeoFilm`, `jpegQuality=90`, `rememberFlash=false`, `intensity=55`, `edgePatina=false`, `randomize=true`, `hideUpgradeButtons=false`). |
+| **Partial Subset Test (Settings + Feedback + Analog Only)** | `morphe patch --exclusive -e "FilmCraft settings" -e "Customize camera feedback" -e "Analog imperfections" --validate` | **PASS** | Verified via JADX on `FilmCraftConfig`: `isSettingsPatchInstalled`, `isFeedbackPatchInstalled`, and `isAnalogPatchInstalled` returned `true` while `isExportPatchInstalled`, `isPreferencesPatchInstalled`, `isCameraInfoPatchInstalled`, and `isFreeOnlyPatchInstalled` returned `false` so unapplied categories stay hidden in Settings. |
+| **Cross-DEX Class Hierarchy Verification** | `morphe patch --validate --verify-with-sdk ~/Library/Android/sdk` (default & custom builds) | **PASS (0 patch/extension issues)** | Verified all 3 DEX files against Android SDK 36; **0** issues in any patched class or `dev.filmcraft.extension.*` (only the 144 pre-existing untouched `com.revenuecat.purchases.amazon` / `com.amazon.device.iap` optional stubs remain). |
 | **APK Signature Verification** | `apksigner verify --verbose --print-certs` | **PASS** | APK Signature Scheme v2 verified (`CN=Morphe`, RSA 4096). |
-| **Permissions & Component Diff** | `aapt2 dump permissions` & `aapt2 dump badging` diff vs original base APK | **PASS** | Permissions are **100% identical**; zero unexpected permissions or unrelated components added (merged APK naturally adds `native-code: 'arm64-v8a'` from `config.arm64_v8a.apk`). |
-| **Decompiled Bytecode Audit** | `jadx --no-res --single-class` + `dexdump` | **PASS** | Confirmed exact clean Java decompilation of `NeoFilmApplication`, `SoundManagerImpl`, `pa.a`, `y9.h0`, `ba.h`, `s9.n1`, `ExportFilenameHook`, `AnalogImperfectionsEngine`, `CameraInfoDialog`, and verified exactly `3` `AnalogImperfectionsEngine.apply` call sites in `classes2.dex`. |
+| **Permissions & Component Diff** | `aapt2 dump permissions` & `aapt2 dump badging` diff vs unmodified base APK | **PASS** | Permissions are **100% identical (0 diff lines)**; `com.zerodev.neofilm` v`1.6.5` (`versionCode=52`, `targetSdk=36`, `arm64-v8a`). |
+| **Decompiled Bytecode Audit (JADX)** | `jadx --no-res --single-class` across 21 patched classes | **PASS (after fixing 3 defects found during audit)** | Verified clean decompilation with 0 JADX errors on `FilmCraftConfig`, `ba.h`, `y9.{a,c,d0,g0,h0,i0,l0}`, `q4.l`, `b7.{b7,g7,w7}`, `ca.{g0,h0}`, `ha.d`, `u9.u`, `x9.n`, `pa.a`, `FilmMood`, `SoundManagerImpl`, and `UserSubscriptionRepositoryImpl`. |
+
+### Bugs Caught & Fixed During v1.1.0 Verification
+1. **Patch ordering interaction (`Camera hardware info` + `FilmCraft settings`):** When both patches ran together, `Camera hardware info`'s instructions before `SettingsRow` shifted `SettingsRow` past `FilmCraft settings`'s initial 15-instruction scan window. Fixed by scanning to the end of `SettingsAboutCardFingerprint`.
+2. **Real Pro observer merge-label placement (`UserSubscriptionRepositoryImpl`):** JADX audit revealed `observeRealProStatus` initially sat inside only the `bool == null` branch instead of the control-flow merge label before `Boolean.valueOf(z)`. Fixed using `addInstructionsAtControlFlowLabel` so both `true` and `false` values are passively observed.
+3. **Register reuse in `FilmMood.availableMoods`:** JADX audit revealed R8 reused `p1` for the return list before `return-object`, which would have passed `List<FilmMood>` as `stocks` to `filterAvailableMoods`. Fixed by storing the filtered stock list in a `ThreadLocal` inside `FreeOnlyModeHook.filterFilmStocks` and consuming it cleanly in `filterAvailableMoods(companion, moods)`.
 
 ---
 
-## 2. Pending Physical Runtime Verification (Galaxy A35 5G)
+## 2. Pending Physical Device Runtime Verification (Galaxy A35 5G)
 
-No Android emulator/AVD is installed on the Mac mini (and an emulator would not represent physical Samsung Galaxy A35 multi-lens Camera2 HAL, OIS, RAW DNG, haptics, or Play Licensing). The following must be verified directly on the Galaxy A35 5G using `delivery/RUNTIME_TESTING_CHECKLIST.md`:
+No Android emulator/AVD is installed on the Mac mini, and real hardware validation on the **Samsung Galaxy A35 5G (Android 17 / One UI 9)** — including compatibility alongside Doom's third-party Morphe patches — must be executed on-device using `delivery-v1.1.0/RUNTIME_TESTING_CHECKLIST.md`:
 
-- Installation & Google Play PairIP license check behavior on Android 17 / One UI 9.
-- Live multi-lens viewfinder, shutter volume/pitch/haptic feel, and roll-reload mute.
-- MediaStore custom filenames, album directory, EXIF preservation, and persistent `{seq}` numbering across Camera, Darkroom, Studio, Collage, and RAW DNG.
-- Zoom & flash persistence across force-close/relaunch, front-lens switching, and **Reset All Settings**.
-- **Settings → About → VERSION** tap launching **Camera Hardware Diagnostics** and reading real Galaxy A35 Camera2 sensors + Copy Report.
-- Visual quality, shot-to-shot variation, and border cleanliness of **Analog imperfections** on real captured photos.
+- App launch stability on Android 17 / One UI 9 (including alongside Doom's separate Morphe patches).
+- `NeoFilm → Settings → FILMCRAFT → ◈ FilmCraft` visual match (dark charcoal/amber theme), scrolling, sliders, switches, live filename preview, placeholder chips, album validation, haptic preview, and safe Reset FilmCraft Settings.
+- Persistence across force-close and app restarts without resetting user changes back to patch defaults.
+- Live runtime updates for Camera feedback, Photo export (Camera, Darkroom, Studio, Collage, RAW DNG), Camera preferences (zoom/flash across restarts & lens switches), Camera hardware diagnostics & Copy Report, and Analog imperfections (master switch + 0–100 intensity + individual toggles).
+- Free-only mode across Camera, Film Selector, Recipe Lab, Darkroom, Studio, and Settings (no empty spaces, no empty mood tabs, no dead buttons, **Restore Purchases** still visible & working, and clean restoration if toggled off).

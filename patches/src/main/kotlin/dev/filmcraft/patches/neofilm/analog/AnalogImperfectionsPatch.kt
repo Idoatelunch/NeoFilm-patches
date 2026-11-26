@@ -1,19 +1,20 @@
 package dev.filmcraft.patches.neofilm.analog
 
-import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.getFreeRegisterProvider
 import app.morphe.patcher.util.registersUsed
-import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
+import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
 import dev.filmcraft.patches.shared.Constants
 
 private const val ANALOG_ENGINE_CLASS = "Ldev/filmcraft/extension/neofilm/AnalogImperfectionsEngine;"
@@ -22,7 +23,7 @@ private const val FILTER_COROUTINE_CLASS = "Lcom/zerodev/neofilm/data/film/FilmT
 @Suppress("unused")
 val analogImperfectionsPatch = patch(
     name = "Analog imperfections",
-    description = "Reuses NeoFilm's bitmap rendering pipeline (prior to frame borders) to add subtle, configurable 35mm organic aging: per-shot emulsion color drift, asymmetric aged-edge patina, subtle vintage optical corner falloff, and resolution-scaled micro-dust/fibers.",
+    description = "Reuses NeoFilm's bitmap rendering pipeline (prior to frame borders) to add subtle, configurable 35mm organic aging: per-shot emulsion color drift, asymmetric aged-edge patina, subtle vintage optical corner falloff, and resolution-scaled micro-dust/fibers. Patch-time options serve as initial defaults and can be adjusted live in NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
@@ -38,53 +39,55 @@ val analogImperfectionsPatch = patch(
             "Heavily Aged (80%)" to 80
         ),
         title = "Aging intensity",
-        description = "Master strength of organic analog imperfections (5 to 100).",
-        validator = { it != null && it in 5..100 }
+        description = "Initial default master strength of organic analog imperfections (0 to 100).",
+        validator = { it != null && it in 0..100 }
     )
 
     val enableColorDrift by booleanOption(
         key = "enableColorDrift",
         default = true,
         title = "Emulsion color drift",
-        description = "Adds subtle per-shot warm, cool, or archival color-cast variation."
+        description = "Initial default for subtle per-shot warm, cool, or archival color-cast variation."
     )
 
     val enableOrganicDust by booleanOption(
         key = "enableOrganicDust",
         default = true,
         title = "Organic micro-dust & fibers",
-        description = "Adds unique, resolution-scaled micro-dust specks and delicate cellulose fibers."
+        description = "Initial default for unique, resolution-scaled micro-dust specks and delicate cellulose fibers."
     )
 
     val enableEdgePatina by booleanOption(
         key = "enableEdgePatina",
         default = true,
         title = "Aged edge patina",
-        description = "Adds subtle asymmetric warm edge discoloration mimicking vintage camera light seals."
+        description = "Initial default for subtle asymmetric warm edge discoloration mimicking vintage camera light seals."
     )
 
     val enableOpticalVignette by booleanOption(
         key = "enableOpticalVignette",
         default = true,
         title = "Vintage optical vignette",
-        description = "Adds subtle off-center lens corner falloff characteristic of classic rangefinders."
+        description = "Initial default for subtle off-center lens corner falloff characteristic of classic rangefinders."
     )
 
     val randomizeEveryRender by booleanOption(
         key = "randomizeEveryRender",
         default = false,
         title = "Randomize on every render",
-        description = "When off, effects remain stable per shot timestamp/seed while varying shot-to-shot. When on, regenerates fresh random aging on every Darkroom preview or export."
+        description = "Initial default for regenerating fresh random aging on every Darkroom preview or export."
     )
 
     execute {
-        // 1. Bake patch options into AnalogImperfectionsEngine static getters
-        AnalogIntensityGetterFingerprint.method.returnEarly((intensity ?: 35).coerceIn(5, 100))
-        AnalogColorDriftGetterFingerprint.method.returnEarly(enableColorDrift != false)
-        AnalogOrganicDustGetterFingerprint.method.returnEarly(enableOrganicDust != false)
-        AnalogEdgePatinaGetterFingerprint.method.returnEarly(enableEdgePatina != false)
-        AnalogOpticalVignetteGetterFingerprint.method.returnEarly(enableOpticalVignette != false)
-        AnalogRandomizeGetterFingerprint.method.returnEarly(randomizeEveryRender == true)
+        // 1. Register patch installation & patch-time initial defaults in FilmCraftConfig
+        setFilmCraftConfigBoolean("isAnalogPatchInstalled", true)
+        setFilmCraftConfigBoolean("defaultAnalogEnabled", true)
+        setFilmCraftConfigInt("defaultAnalogIntensity", (intensity ?: 35).coerceIn(0, 100))
+        setFilmCraftConfigBoolean("defaultAnalogColorDrift", enableColorDrift != false)
+        setFilmCraftConfigBoolean("defaultAnalogOrganicDust", enableOrganicDust != false)
+        setFilmCraftConfigBoolean("defaultAnalogEdgePatina", enableEdgePatina != false)
+        setFilmCraftConfigBoolean("defaultAnalogOpticalVignette", enableOpticalVignette != false)
+        setFilmCraftConfigBoolean("defaultAnalogRandomize", randomizeEveryRender == true)
 
         // 2. Locate all applyDustAndScratches invocations across the 3 render paths
         //    (fast matrix, OpenGL ES 3.0 FilmGlRenderer, and multi-core CPU fallback)
@@ -132,7 +135,6 @@ val analogImperfectionsPatch = patch(
 
         // 3. Inject AnalogImperfectionsEngine.apply(bitmap, $timestamp, $grainSeed) right at each
         //    control-flow merge label (runs whether dust == 0 or dust > 0, and before frame borders).
-        //    Apply bottom-to-top so indices remain stable.
         for (site in branchSites.asReversed()) {
             val regProvider = renderMethod.getFreeRegisterProvider(
                 site.insertIndex,

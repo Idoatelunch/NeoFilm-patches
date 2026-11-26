@@ -7,11 +7,13 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Formats custom MediaStore filenames for NeoFilm camera, RAW DNG, Darkroom,
- * Studio, and Collage exports.
+ * Formats custom MediaStore filenames, gallery albums, and JPEG compression quality
+ * for NeoFilm camera, RAW DNG, Darkroom, Studio, and Collage exports.
+ * Reads live user settings from {@link NeoFilmPrefs} (falling back to patch-time
+ * defaults in {@link FilmCraftConfig}).
  *
  * Supported placeholders:
- *   {date}   -> yyyyMMdd (e.g. 20261125)
+ *   {date}   -> yyyyMMdd (e.g. 20261126)
  *   {time}   -> HHmmss   (e.g. 184209)
  *   {yyyy}   -> 4-digit year
  *   {MM}     -> 2-digit month
@@ -26,16 +28,47 @@ import java.util.Locale;
  */
 @SuppressWarnings("unused")
 public final class ExportFilenameHook {
-    private static final String DEFAULT_PATTERN = "NeoFilm_{date}_{time}_{preset}_{seq}";
-
     private ExportFilenameHook() {
     }
 
-    /**
-     * Overridden at patch time by CustomExportFilenamesPatch via returnEarly(pattern).
-     */
     public static String getFilenamePattern() {
-        return DEFAULT_PATTERN;
+        return NeoFilmPrefs.getExportTemplate();
+    }
+
+    public static String getExportAlbum() {
+        return NeoFilmPrefs.getExportAlbum();
+    }
+
+    public static int getJpegQuality() {
+        return NeoFilmPrefs.getJpegQuality();
+    }
+
+    /**
+     * Generates a realistic live example filename preview for FilmCraft Settings
+     * without incrementing the persistent export sequence counter.
+     */
+    public static String previewFilename(Context context, String candidateTemplate) {
+        try {
+            String tpl = candidateTemplate != null ? candidateTemplate.trim() : "";
+            if (tpl.isEmpty()) {
+                return "(empty — NeoFilm default will be used)";
+            }
+            if (tpl.contains("/") || tpl.contains("\\")) {
+                return "(invalid — remove / or \\ characters)";
+            }
+            long ts = System.currentTimeMillis();
+            int nextSeq = NeoFilmPrefs.peekNextExportSequence(context);
+            String rendered = renderTemplate(context, tpl, "CAM", ts, nextSeq);
+            if (rendered.isEmpty()) {
+                return "(invalid template)";
+            }
+            if (rendered.length() > 96) {
+                rendered = rendered.substring(0, 96);
+            }
+            return rendered + ".jpg";
+        } catch (Exception ignored) {
+            return "NeoFilm_preview.jpg";
+        }
     }
 
     public static void recordPreset(String presetName, String presetId) {
@@ -124,6 +157,29 @@ public final class ExportFilenameHook {
             return fallback;
         }
 
+        int seqNum = NeoFilmPrefs.nextExportSequence(context);
+        String result = renderTemplate(context, pattern, source, timestampMs, seqNum);
+        if (result.isEmpty()) {
+            return fallback;
+        }
+        if (result.length() > 96) {
+            result = result.substring(0, 96);
+        }
+        if (appendExt && extension != null && !extension.isEmpty()) {
+            if (!result.toLowerCase(Locale.ROOT).endsWith(extension.toLowerCase(Locale.ROOT))) {
+                result = result + extension;
+            }
+        }
+        return result;
+    }
+
+    private static String renderTemplate(
+        Context context,
+        String pattern,
+        String source,
+        long timestampMs,
+        int seqNum
+    ) {
         Date date = new Date(timestampMs);
         String yyyy = new SimpleDateFormat("yyyy", Locale.US).format(date);
         String mm = new SimpleDateFormat("MM", Locale.US).format(date);
@@ -134,10 +190,9 @@ public final class ExportFilenameHook {
 
         String preset = sanitizeToken(NeoFilmPrefs.getActivePreset(context));
         if (preset.isEmpty()) {
-            preset = "Original";
+            preset = "N_Classic";
         }
 
-        int seqNum = NeoFilmPrefs.nextExportSequence(context);
         String seq = String.format(Locale.US, "%04d", seqNum);
 
         String result = pattern
@@ -154,19 +209,7 @@ public final class ExportFilenameHook {
             .replace("{source}", source != null ? source : "CAM")
             .replace("{ts}", String.valueOf(timestampMs));
 
-        result = sanitizeFilename(result);
-        if (result.isEmpty()) {
-            return fallback;
-        }
-        if (result.length() > 96) {
-            result = result.substring(0, 96);
-        }
-        if (appendExt && extension != null && !extension.isEmpty()) {
-            if (!result.toLowerCase(Locale.ROOT).endsWith(extension.toLowerCase(Locale.ROOT))) {
-                result = result + extension;
-            }
-        }
-        return result;
+        return sanitizeFilename(result);
     }
 
     private static String formatPresetId(String rawId) {
