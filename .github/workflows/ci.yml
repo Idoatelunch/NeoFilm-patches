@@ -1,0 +1,46 @@
+name: CI Build & Android API 26 Check
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - 'codex/**'
+  pull_request:
+    branches:
+      - dev
+      - main
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    name: Build .mpp & Check Android API 26
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build patches & run AnimalSniffer API 26 check
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew buildAndroid checkAndroidApi --no-daemon
+
+      - name: Upload compiled .mpp artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: filmcraft-patches-mpp
+          path: patches/build/libs/patches-*.mpp
+          retention-days: 14
