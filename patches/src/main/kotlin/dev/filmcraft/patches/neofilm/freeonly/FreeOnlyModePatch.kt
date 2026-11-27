@@ -21,6 +21,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.shared.Constants
 
 private const val FREE_ONLY_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/FreeOnlyModeHook;"
@@ -32,7 +33,7 @@ val freeOnlyModePatch = patch(
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(neofilmExtensionPatch)
+    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
 
     val hideProPopups by booleanOption(
         key = "hideProPopups",

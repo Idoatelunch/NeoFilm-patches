@@ -1,9 +1,10 @@
 # Project Status — FilmCraft NeoFilm Patches
 
-**Last Updated:** 2026-11-26  
-**Current Branch:** `dev`  
-**Current Version:** `1.1.0`  
-**Bundle Artifact:** `patches/build/libs/patches-1.1.0.mpp` (staged separately in `delivery-v1.1.0/`; v1.0.0 preserved intact in `delivery/`)
+- **Last updated** 2026-11-27
+- **Integration branch** `dev`
+- **Development version** `1.2.0` (unreleased)
+- **Development bundle** `patches/build/libs/patches-1.2.0.mpp`
+- **Latest delivered version** `1.1.0` in `delivery-v1.1.0/`
 
 ---
 
@@ -18,13 +19,22 @@
 | **v1.1.0** Live runtime prefs upgrade for all 5 v1.0.0 patches | **Complete & Static-Verified** | `Customize camera feedback`, `Custom export filenames`, `Remember camera preferences`, `Camera hardware info`, and `Analog imperfections` all read live settings from extended `NeoFilmPrefs` using Morphe patch options as initial defaults only. |
 | **v1.1.0** Static, solo, combined, subset, SDK & 30-class JADX verification | **Complete** | All solo/combined/custom/subset `--validate` builds, `--verify-with-sdk` (**0** non-Amazon issues), `apksigner` v2 verify, `aapt2` permissions diff (**0** diff lines), and full 30-class JADX `Type inference failed` audit passed. |
 | **v1.1.0** Private Google Drive delivery | **Complete & Updated** | Updated in place inside private Drive folder `FilmCraft Custom Patches v1.1.0` (`patches-1.1.0.mpp` SHA-256 `0a5fd0b9472cf0d60e68b66559c0765d36467fb4215fa005c39fa22c7ee78cc0`). |
-| **v1.1.0** Physical runtime re-test (Galaxy A35 5G) | **In Progress on User Device** | Initial v1.1.0 test caught Settings `ca/g0` crash & top-bar empty Pro square (both fixed in `3445ea8`). Re-test of updated `patches-1.1.0.mpp` pending on user's Galaxy A35 5G (Android 17 / One UI 9). |
+| **v1.1.0** Initial physical runtime test (Galaxy A35 5G) | **Historical** | Initial v1.1.0 test caught the Settings `ca/g0` crash and empty Pro square, both fixed in `3445ea8`. The current PR #7 device result is recorded below. |
+
+## v1.2.0 PairIP Integration (Unreleased)
+
+- The project owner confirmed NeoFilm rights-holder authorization to modify the PairIP license and integrity checks for `1.6.5` and share the patch in this private repository.
+- Each of the seven NeoFilm feature patches declares Doom's adapted compatibility patch as a required dependency. All eight patch entries target `com.zerodev.neofilm` `1.6.5` (version code `52`). The bundle uses the existing FilmCraft extension and Gradle configuration.
+- **Cloud build — Passed.** The rebuilt `1.2.0` bundle advertises the FilmCraft GitHub repository in its `Source` metadata. The patch code and embedded extension match the pre-correction bundle byte for byte.
+- **Independent Mac mini QA — 9 passed, 0 failed, 3 skipped.** Antigravity verified local compilation, API 26, `.mpp` integrity, the compiled extension in JADX, feature and option parity, and subscription code at PR #7 commit `213f8b6`. [Testing report](docs/TESTING.md)
+- **Earlier physical-device testing — Passed.** All seven runtime checks passed on the Galaxy A35 5G (Android 17 / One UI 9) before the version bump. NeoFilm data and preferences survived uninstallation and reinstallation in that test. The mechanism is unverified. [Testing report](docs/TESTING.md)
+- **Outstanding for v1.2.0** APK-level verification, functional PairIP review, and final runtime testing. [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
 
 ---
 
 ## Real-World Non-Root Findings (Galaxy A35 5G)
 
-- **Google Play PairIP:** Unmodified NeoFilm `1.6.5` enforces PairIP license verification; a re-signed non-root APK with FilmCraft alone displays a permanent "Get this app from Google Play" popup unless the user combines `patches-1.1.0.mpp` in Morphe Manager with their own separate third-party PairIP compatibility setup (kept strictly outside FilmCraft).
+- **Google Play PairIP (released v1.1.0):** The Galaxy A35 5G showed a persistent "Get this app from Google Play" prompt when testing a re-signed non-root APK built with the delivered FilmCraft v1.1.0 bundle alone. The project owner reported a successful Morphe Manager test with the separate Doom patch enabled. That test predates the integration.
 - **Play Billing / VIP Purchases on Re-Signed APKs:** Because a non-root patched APK uses a different signing key than Google Play, existing VIP/Pro purchases do not transfer and new purchases / `Restore Purchases` do not work via Play Billing. This makes **Free-only mode** + original FilmCraft-native features the core usability path on non-root patched installs.
 
 ---
