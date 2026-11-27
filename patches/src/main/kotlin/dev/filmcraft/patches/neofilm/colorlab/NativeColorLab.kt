@@ -113,7 +113,7 @@ internal fun installNativeColorLab() {
             move-result-object p1
         """)
     }
-    val camera = mutableClassDefBy(CameraViewModelInitFingerprint.method.definingClass).methods.single {
+    val camera = mutableClassDefBy(CameraViewModelInitFingerprint.matchAll().single().method.definingClass).methods.single {
         it.parameterTypes == listOf(STOCK) && it.returnType == "V"
     }
     bindModel(camera, "Camera")

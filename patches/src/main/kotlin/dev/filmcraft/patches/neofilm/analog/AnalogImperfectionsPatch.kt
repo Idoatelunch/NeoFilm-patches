@@ -6,7 +6,8 @@ import app.morphe.patcher.patch.patch
 import dev.filmcraft.patches.neofilm.shared.renderEffectsPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 import dev.filmcraft.patches.shared.Constants
 
 @Suppress("unused")
@@ -15,8 +16,8 @@ val analogImperfectionsPatch = patch(
     description = "Reuses NeoFilm's bitmap rendering pipeline (prior to frame borders) to add subtle, configurable 35mm organic aging: per-shot emulsion color drift, asymmetric aged-edge patina, subtle vintage optical corner falloff, and resolution-scaled micro-dust/fibers. Patch-time options serve as initial defaults and can be adjusted live in NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, renderEffectsPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(renderEffectsPatch))
 
     val intensity by intOption(
         key = "intensity",

@@ -21,6 +21,8 @@ FilmCraft is an independent customization project unaffiliated with ZERO dev (Ne
 
 Native Color Lab remains available in Camera and Darkroom. Analog imperfections adds Subtle, Authentic and Expired film profiles, plus independent effect levels. Start with Authentic at 50% master intensity. Open **Settings → FilmCraft → Updates & Compatibility** to check the installed and supported versions. [Compatibility review](docs/COMPATIBILITY.md) · [Synthetic Analog comparison](docs/images/analog-profiles.png)
 
+NeoFilm 1.6.6 build 53 has a separate ordinary-feature testing artifact. The standard bundle targets 1.6.5 build 52. [Candidate instructions](docs/COMPATIBILITY.md#testing-the-build-53-candidate)
+
 ## Included Patches (`v1.1.0`)
 
 | Patch | Category | Summary |

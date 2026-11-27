@@ -88,3 +88,7 @@ On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authe
 ### Galaxy A35 5G result
 
 The user reported a physical-device pass for all FilmCraft v1.3.0 features exercised on their Samsung Galaxy A35 5G, including the enhanced Analog profiles. This result predates the 50% default change. Host checks cover the new default, reset and preservation of saved 35% and legacy 68% values. Other devices, unreported patch combinations, NeoFilm 1.6.6 and a physical check of the final default remain outside this result.
+
+### Build 53 candidate
+
+Antigravity’s baseline matched 42 of 43 fingerprints and validated seven of eight ordinary patches on build 53. The refactored exporter, automatic reminder hook and revised Compose fingerprints require new on-APK checks on both versions. Cloud fixtures exercise stem formatting and sequence consumption, reminder preference reset and timeout selection, target classification and existing photography state. [Mac and device checklist](COMPATIBILITY.md#antigravity-acceptance-checklist)

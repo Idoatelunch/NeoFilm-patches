@@ -15,17 +15,8 @@ internal object CentralGalleryExportFingerprint : Fingerprint(
         "J",
         "Lcom/zerodev/neofilm/data/film/ExifMetadata;"
     ),
-    filters = listOf(
-        string("gallery_staging"),
-        literal(95),
-        methodCall(
-            definingClass = "Landroid/graphics/Bitmap;",
-            name = "compress",
-            returnType = "Z"
-        ),
-        string("_display_name"),
-        string("Pictures/NeoFilm")
-    )
+    strings = listOf(".jpg", "image/jpeg"),
+    filters = listOf(literal(95))
 )
 
 internal object SaveDngToMediaStoreFingerprint : Fingerprint(

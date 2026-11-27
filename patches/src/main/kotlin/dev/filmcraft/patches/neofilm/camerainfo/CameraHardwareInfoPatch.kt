@@ -13,7 +13,8 @@ import dev.filmcraft.patches.neofilm.shared.SettingsAboutCardFingerprint
 import dev.filmcraft.patches.neofilm.shared.resolveSettingsActionHandles
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.settingsActionDispatcherPatch
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 import dev.filmcraft.patches.shared.Constants
 
 private const val CAMERA_INFO_CLASS = "Ldev/filmcraft/extension/neofilm/CameraInfoDialog;"
@@ -24,8 +25,8 @@ val cameraHardwareInfoPatch = patch(
     description = "Makes Settings → About → VERSION clickable (and enables the Camera Hardware section in NeoFilm → Settings → FilmCraft) to open a vintage-styled Camera2 hardware diagnostics viewer and clipboard reporter showing real sensors, physical lenses, focal lengths, RAW/manual capabilities, ISO/shutter ranges, resolutions, and Camera2 Extensions.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, settingsActionDispatcherPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(settingsActionDispatcherPatch))
 
     execute {
         setFilmCraftConfigBoolean("isCameraInfoPatchInstalled", true)

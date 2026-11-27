@@ -21,7 +21,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 import dev.filmcraft.patches.shared.Constants
 
 private const val FREE_ONLY_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/FreeOnlyModeHook;"
@@ -32,8 +33,8 @@ val freeOnlyModePatch = patch(
     description = "Declutters unavailable Pro/VIP UI across Camera, Film Selector, Recipe Lab, Darkroom, Studio, and Settings for free users while preserving real purchase entitlements and keeping Restore Purchases accessible. All options can also be toggled in NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(neofilmExtensionPatch))
 
     val hideProPopups by booleanOption(
         key = "hideProPopups",
@@ -368,7 +369,7 @@ val freeOnlyModePatch = patch(
                 if (insn.opcode == Opcode.INVOKE_STATIC && insn is ReferenceInstruction) {
                     val ref = insn.reference as? MethodReference ?: continue
                     if (ref.definingClass == "Landroidx/compose/foundation/layout/c;" &&
-                        ref.parameterTypes == listOf("Lv1/q;", "F") &&
+                        ref.parameterTypes == listOf(method.parameterTypes.first(), "F") &&
                         insn.registersUsed.getOrNull(1) == buttonHeightReg
                     ) {
                         buttonEndIdx = i
@@ -435,29 +436,22 @@ val freeOnlyModePatch = patch(
         }
 
         // 7. Option 5: Hide unavailable Darkroom features (Import .CUBE LUT DropdownMenuItem in ca/h0.invoke)
-        DarkroomOverflowMenuFingerprint.let { match ->
+        DarkroomOverflowMenuFingerprint.matchAll().single().let { match ->
             val method = match.method
             val insns = method.implementation!!.instructions.toList()
-            val lutKeyIdx = match.instructionMatches[2].index // const v0, 0x4f416d05 (1329687813)
-
-            // Walk backward up to 6 instructions to find `new-instance ..., Lca/g0;`
-            var itemStartIdx = -1
-            var isProField: FieldReference? = null
-            for (i in lutKeyIdx downTo maxOf(0, lutKeyIdx - 8)) {
-                val insn = insns[i]
-                if (insn.opcode == Opcode.IGET_BOOLEAN && insn is ReferenceInstruction) {
-                    isProField = insn.reference as? FieldReference
-                }
-                if (insn.opcode == Opcode.NEW_INSTANCE) {
-                    itemStartIdx = i
-                    break
-                }
+            val lambdaType = ProBadgeAndPillLambdaFingerprint.originalClassDef.type
+            val captures = insns.indices.mapNotNull { index ->
+                val ctor = (insns[index] as? ReferenceInstruction)?.reference as? MethodReference
+                if (ctor?.name != "<init>" || ctor.definingClass != lambdaType) return@mapNotNull null
+                val start = (index - 1 downTo maxOf(0, index - 8)).firstOrNull {
+                    insns[it].opcode == Opcode.NEW_INSTANCE &&
+                        (insns[it] as ReferenceInstruction).reference.toString() == lambdaType
+                } ?: return@mapNotNull null
+                val field = (start + 1 until index).singleOrNull { insns[it].opcode == Opcode.IGET_BOOLEAN }
+                    ?: return@mapNotNull null
+                Triple(start, index, (insns[field] as ReferenceInstruction).reference as FieldReference)
             }
-            val resolvedProField = isProField
-                ?: throw PatchException("Could not locate isPro field for Darkroom Import LUT menu item")
-            if (itemStartIdx < 0) {
-                throw PatchException("Could not locate Darkroom Import LUT menu item start")
-            }
+            val (itemStartIdx, lutKeyIdx, resolvedProField) = captures.single()
 
             // Walk forward to the DropdownMenuItem invoke-static/range call
             var itemEndIdx = -1
@@ -652,7 +646,7 @@ val freeOnlyModePatch = patch(
         }
 
         //    9b. Skip drawing Image composable (b7/g7.a) when Painter is R.drawable.pro & removePremiumBadges is active
-        ComposeImageComposableFingerprint.method.apply {
+        ComposeImageComposableFingerprint.matchAll().single().method.apply {
             val (startIdx, composerReg, endRef) = findRestartGroupMethods(this)
             val regProvider = getFreeRegisterProvider(startIdx + 1, 1, composerReg)
             val tmpReg = regProvider.getFreeRegister4Bit()
@@ -671,10 +665,20 @@ val freeOnlyModePatch = patch(
         }
 
         //    9c. Hide gold "PRO" text pill badge (ca/g0.invoke case 2) & collapse leading badge spacer in case 1
-        ProBadgeAndPillLambdaFingerprint.let { match ->
+        ProBadgeAndPillLambdaFingerprint.matchAll().single().let { match ->
             val method = match.method
             val insns = method.implementation!!.instructions.toList()
-            val pillStartIdx = match.instructionMatches[0].index // const v2, -0x5da07405 (right after if-nez isProReg)
+            val title = match.instructionMatches.first().index
+            val start = (title - 1 downTo 0).firstOrNull { insns[it].opcode == Opcode.RETURN_OBJECT } ?: -1
+            val end = (title + 1..insns.lastIndex).first { insns[it].opcode == Opcode.RETURN_OBJECT }
+            val offsets = IntArray(insns.size + 1)
+            for (i in insns.indices) offsets[i + 1] = offsets[i] + insns[i].codeUnits
+            val guard = (start + 1 until title).single {
+                insns[it].opcode == Opcode.IF_NEZ &&
+                    offsets[it] + (insns[it] as com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction).codeOffset in
+                        offsets[title + 1]..offsets[end]
+            }
+            val pillStartIdx = guard + 1
             val branchInsn = insns.getOrNull(pillStartIdx - 1)
             if (branchInsn == null || branchInsn.opcode != Opcode.IF_NEZ || branchInsn !is OneRegisterInstruction) {
                 throw PatchException("Expected if-nez isPro branch right before PRO pill group in ProBadgeAndPillLambda")
@@ -734,8 +738,8 @@ val freeOnlyModePatch = patch(
                 if (insn.opcode == Opcode.INVOKE_STATIC && insn is ReferenceInstruction) {
                     val ref = insn.reference as? MethodReference ?: continue
                     if (ref.definingClass == "Landroidx/compose/foundation/layout/c;" &&
-                        ref.parameterTypes == listOf("Lv1/q;", "F") &&
-                        ref.returnType == "Lv1/q;"
+                        ref.parameterTypes == listOf(method.parameterTypes.first(), "F") &&
+                        ref.returnType == method.parameterTypes.first()
                     ) {
                         val prev = insns.getOrNull(i - 1)
                         val prev2 = insns.getOrNull(i - 2)
@@ -762,7 +766,7 @@ val freeOnlyModePatch = patch(
                     val ref = insn.reference as? MethodReference ?: continue
                     if (ref.definingClass == "Lr0/o;" &&
                         ref.parameterTypes.size == 3 &&
-                        ref.parameterTypes[0] == "Lv1/q;" &&
+                        ref.parameterTypes[0] == method.parameterTypes.first() &&
                         ref.parameterTypes[2] == "I" &&
                         ref.returnType == "V"
                     ) {

@@ -31,4 +31,14 @@ object Constants {
             )
         )
     )
+    val CANDIDATE = Compatibility(
+        name = "NeoFilm (testing candidate)",
+        packageName = NEOFILM_PACKAGE_NAME,
+        description = "Ordinary features for local validation",
+        apkFileType = ApkFileType.XAPK,
+        appIconColor = 0x1A1A1A,
+        signatures = setOf(NEOFILM_PLAY_SIGNATURE_SHA256),
+        targets = listOf(AppTarget(version = "1.6.6", versionCode = 53, minSdk = 26,
+            description = "Testing candidate. APK and device validation pending."))
+    )
 }

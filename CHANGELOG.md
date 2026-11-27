@@ -4,6 +4,8 @@ All notable changes to **FilmCraft Custom Patches for NeoFilm** are documented i
 
 ## [1.3.0] (In development)
 
+- Added a separate NeoFilm 1.6.6 testing build, modular MediaStore export hooks and an opt-in per-version reminder for Play listing updates.
+
 - Raised the recommended Analog master intensity to 50% for new installations and resets. Existing saved intensities are preserved.
 - Added three Analog aging profiles and four effect levels. Existing saved Analog overrides migrate to Subtle.
 - Added installed-version reporting and distribution links in FilmCraft Settings, plus a review workflow for new NeoFilm listings.
