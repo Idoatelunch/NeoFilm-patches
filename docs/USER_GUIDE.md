@@ -180,6 +180,8 @@ Enable the optional **FilmCraft Color Lab** patch in Morphe. It includes the Fil
 
 **Strength** blends the look with the NeoFilm render, **Warmth** sets the midtone color, and **Fade** lifts blacks. **Off** or **0% strength** disables the grade. Changes apply the next time a supported image is rendered, such as a new capture or a regenerated Darkroom preview. Color Lab grades the result of your current NeoFilm stock. It leaves small picker swatches and high-precision or wide-gamut buffers alone.
 
+Under **NeoFilm → Settings → FilmCraft → Color Lab**, **Enable Color Lab** suspends or resumes grading and remembers the switch across launches. **Reset Color Lab settings** restores the master switch and patch-time look and strength, with neutral warmth and fade. It preserves all three recipe slots. The patch clears the active grade when NeoFilm calls its selected-film preference setter. The Camera and Darkroom pickers do not yet offer a FilmCraft category.
+
 Use **Save recipe** and **Load recipe** to store and recall up to three sets of Color Lab controls. These slots are stored on the device. Reset FilmCraft Settings restores the current controls to patch-time defaults and keeps the saved recipes.
 
 ## Compatibility with Third-Party Morphe Patches (e.g. Doom's Patches)

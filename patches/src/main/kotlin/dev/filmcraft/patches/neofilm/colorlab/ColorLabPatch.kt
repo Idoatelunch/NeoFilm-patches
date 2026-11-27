@@ -1,8 +1,10 @@
 package dev.filmcraft.patches.neofilm.colorlab
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
+import dev.filmcraft.patches.neofilm.export.SetSelectedFilmIdFingerprint
 import dev.filmcraft.patches.neofilm.settings.filmcraftSettingsPatch
 import dev.filmcraft.patches.neofilm.shared.renderEffectsPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
@@ -42,6 +44,10 @@ val colorLabPatch = patch(
     )
 
     execute {
+        SetSelectedFilmIdFingerprint.method.addInstructions(
+            0,
+            "invoke-static/range { p1 .. p1 }, Ldev/filmcraft/extension/neofilm/NeoFilmPrefs;->onNativeFilmSelected(Ljava/lang/String;)V"
+        )
         setFilmCraftConfigBoolean("isColorLabPatchInstalled", true)
         setFilmCraftConfigString("defaultColorLabLook", look ?: "OFF")
         setFilmCraftConfigInt("defaultColorLabStrength", strength ?: 75)
