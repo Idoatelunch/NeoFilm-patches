@@ -1,5 +1,7 @@
 # Testing & Verification Report (v1.1.0)
 
+The results below cover the delivered v1.1.0 bundle. Track the unreleased single-bundle PairIP integration with the [Mac mini validation checklist](PAIRIP_VALIDATION.md).
+
 This report strictly separates **static, compilation, patching, and bytecode verification completed on Mac mini M1** from **physical on-device runtime testing pending on the Samsung Galaxy A35 5G (Android 17 / One UI 9)**.
 
 ---

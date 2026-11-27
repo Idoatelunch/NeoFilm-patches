@@ -1,9 +1,9 @@
 # Project Status — FilmCraft NeoFilm Patches
 
-**Last Updated:** 2026-11-26  
-**Current Branch:** `dev`  
-**Current Version:** `1.1.0`  
-**Bundle Artifact:** `patches/build/libs/patches-1.1.0.mpp` (staged separately in `delivery-v1.1.0/`; v1.0.0 preserved intact in `delivery/`)
+- **Last updated** 2026-11-27
+- **Integration branch** `dev`
+- **Current version** `1.1.0`
+- **Bundle artifact** `patches/build/libs/patches-1.1.0.mpp` (delivered copies are in `delivery-v1.1.0/` and `delivery/` for v1.1.0 and v1.0.0 respectively)
 
 ---
 
@@ -20,11 +20,18 @@
 | **v1.1.0** Private Google Drive delivery | **Complete & Updated** | Updated in place inside private Drive folder `FilmCraft Custom Patches v1.1.0` (`patches-1.1.0.mpp` SHA-256 `0a5fd0b9472cf0d60e68b66559c0765d36467fb4215fa005c39fa22c7ee78cc0`). |
 | **v1.1.0** Physical runtime re-test (Galaxy A35 5G) | **In Progress on User Device** | Initial v1.1.0 test caught Settings `ca/g0` crash & top-bar empty Pro square (both fixed in `3445ea8`). Re-test of updated `patches-1.1.0.mpp` pending on user's Galaxy A35 5G (Android 17 / One UI 9). |
 
+## Unreleased PairIP Integration
+
+- The project owner confirmed NeoFilm rights-holder authorization to modify the PairIP license and integrity checks for `1.6.5` and share the patch in this private repository.
+- Each of the seven NeoFilm feature patches declares Doom's adapted compatibility patch as a required dependency. All eight patch entries target `com.zerodev.neofilm` `1.6.5` (version code `52`). The bundle uses the existing FilmCraft extension and Gradle configuration.
+- Codex Cloud passed `./gradlew buildAndroid checkAndroidApi --offline --no-daemon`. The built bundle loaded in Morphe Patcher `2.5.0`. Inspection confirmed the seven dependencies, the 23 existing patch options, and a byte-for-byte match for the baseline `extensions/neofilm.mpe`.
+- Antigravity still needs to compare the integrated bundle against the previously tested two-source setup on the authorized stock `.xapk`, then run the device checklist. [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
+
 ---
 
 ## Real-World Non-Root Findings (Galaxy A35 5G)
 
-- **Google Play PairIP:** Unmodified NeoFilm `1.6.5` enforces PairIP license verification; a re-signed non-root APK with FilmCraft alone displays a permanent "Get this app from Google Play" popup unless the user combines `patches-1.1.0.mpp` in Morphe Manager with their own separate third-party PairIP compatibility setup (kept strictly outside FilmCraft).
+- **Google Play PairIP (released v1.1.0):** The Galaxy A35 5G showed a persistent "Get this app from Google Play" prompt when testing a re-signed non-root APK built with the delivered FilmCraft v1.1.0 bundle alone. The project owner reported a successful Morphe Manager test with the separate Doom patch enabled. That test predates the integration.
 - **Play Billing / VIP Purchases on Re-Signed APKs:** Because a non-root patched APK uses a different signing key than Google Play, existing VIP/Pro purchases do not transfer and new purchases / `Restore Purchases` do not work via Play Billing. This makes **Free-only mode** + original FilmCraft-native features the core usability path on non-root patched installs.
 
 ---

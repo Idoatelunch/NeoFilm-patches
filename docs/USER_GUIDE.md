@@ -140,7 +140,7 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 ## Feature 7: Free-Only Mode (`Free-only mode`)
 
 - **Exact Navigation Path:** `NeoFilm → Settings → FilmCraft → FREE-ONLY MODE`
-- **Entitlement Safety Guarantee:** Free-only mode **never alters** NeoFilm's real subscription state and never unlocks Pro/VIP features for free. It passively observes your read-only `isProUser` status: if a legitimately purchased Pro entitlement is active, Free-only mode pauses automatically so all Pro features stay available. **Restore Purchases** (`NeoFilm → Settings → ABOUT & SUPPORT → Restore Purchases`) always remains visible and functional.
+- **Entitlements:** Free-only mode observes NeoFilm's real subscription state. It pauses automatically when NeoFilm reports a legitimate Pro entitlement. **Restore Purchases** remains visible under `NeoFilm → Settings → ABOUT & SUPPORT`. Play Billing availability depends on the installation and signing key.
 - **Available Settings & Defaults (All enabled by default for non-Pro users):**
 
 | Setting | Default | What It Changes |
@@ -166,12 +166,7 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 
 ---
 
-## Compatibility with Third-Party Morphe Patches (e.g. Doom's Patches)
+## PairIP Compatibility
 
-- **Clean Separation:** FilmCraft does **not** bundle, modify, or replace any third-party patches (such as Doom's Morphe patches), and FilmCraft itself strictly preserves NeoFilm's purchase entitlement checks and Google Play PairIP (`com.pairip.*`).
-- **Using FilmCraft Alongside Doom's Patches in Morphe Manager:**
-  - Load `patches-1.1.0.mpp` alongside your separate third-party `.mpp` bundle in Morphe Manager targeting the same unmodified NeoFilm `1.6.5` `.xapk`.
-  - **No known hook collisions** with general PairIP/signature/launch compatibility patches — FilmCraft never edits `com.pairip.*`, `AndroidManifest.xml` permissions, or native `.so` libraries.
-  - **Watch-outs if mixing with other UI or entitlement patches:**
-    - If another third-party bundle alters `isProUser` to `true`, FilmCraft's **Free-only mode** automatically detects `isProUser == true` and pauses itself so it will not hide unlocked features.
-    - Avoid enabling two different patches from separate bundles that both modify the exact same NeoFilm Settings card or MediaStore export method (`pa.a.u`), as competing bytecode injections on the same method may conflict.
+- The unreleased FilmCraft bundle automatically adds the NeoFilm `1.6.5` compatibility patch when you select a feature. Load just the FilmCraft `.mpp` for this workflow. [Installation guide](INSTALLATION.md#unreleased-one-bundle-workflow)
+- The delivered v1.1.0 bundle predates the integration. Use the SHA-256 to distinguish the delivered file from a development build that still uses the same filename. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
