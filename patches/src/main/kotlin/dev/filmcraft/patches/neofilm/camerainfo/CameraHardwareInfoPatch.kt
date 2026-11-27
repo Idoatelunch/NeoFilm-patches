@@ -13,6 +13,7 @@ import dev.filmcraft.patches.neofilm.shared.SettingsAboutCardFingerprint
 import dev.filmcraft.patches.neofilm.shared.resolveSettingsActionHandles
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.settingsActionDispatcherPatch
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.shared.Constants
 
 private const val CAMERA_INFO_CLASS = "Ldev/filmcraft/extension/neofilm/CameraInfoDialog;"
@@ -24,7 +25,7 @@ val cameraHardwareInfoPatch = patch(
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(settingsActionDispatcherPatch)
+    dependsOn(pairIpCompatibilityPatch, settingsActionDispatcherPatch)
 
     execute {
         setFilmCraftConfigBoolean("isCameraInfoPatchInstalled", true)

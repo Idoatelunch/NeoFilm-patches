@@ -3,6 +3,7 @@ package dev.filmcraft.patches.neofilm.colorlab
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.neofilm.settings.filmcraftSettingsPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
@@ -16,7 +17,7 @@ val colorLabPatch = patch(
     default = false,
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(filmcraftSettingsPatch)
+    dependsOn(pairIpCompatibilityPatch, filmcraftSettingsPatch)
 
     val looks = mapOf(
         "Off" to "OFF",

@@ -2,6 +2,12 @@
 
 See also `delivery-v1.1.0/INSTALLATION_GUIDE.md` in the v1.1.0 delivery bundle for exact SHA-256 checksums matching your build, and [docs/USER_GUIDE.md](USER_GUIDE.md) for in-app navigation and feature instructions.
 
+## Unreleased One-Bundle Workflow
+
+For authorized testing with a build from the integration branch, load its FilmCraft `.mpp` as the only patch source. Select any of the seven features using the unmodified NeoFilm `1.6.5` `.xapk` (version code `52`). Morphe adds `Disable PairIP license check` automatically. Use the unreleased `patches-1.2.0.mpp` and record its build SHA-256. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
+
+The remaining steps describe the delivered v1.1.0 bundle.
+
 ## Prerequisites & Warnings
 
 1. **Signing Conflict & Data Backup:**

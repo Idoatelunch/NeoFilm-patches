@@ -24,8 +24,9 @@
 
 > **Rule:** Never hardcode R8 obfuscated names (`y9/i0`, `ca/g0`, `b7/s6`, etc.) in Kotlin patches — always resolve via `Fingerprint` filters and instruction/field introspection. The obfuscated class names below are for `1.6.5` orientation only.
 
-### Shared Internal Patches (`shared/`)
-- `neofilmExtensionPatch` (`shared/ExtensionPatch.kt`): Bundles `extensions/neofilm.mpe` and hooks `NeoFilmApplication.onCreate` → `NeoFilmPrefs.init(this)`.
+### Shared Patches (`shared/`)
+- `pairIpCompatibilityPatch` (`shared/PairIpCompatibilityPatch.kt`): Required directly by all seven feature patches. Adapts Doom's standalone patch to the PairIP classes in NeoFilm `1.6.5` (`versionCode` `52`). Targets PairIP's license initialization and callbacks, response validation, signature checks, VM entry points, and repeated-check flag. Method replacement preserves declarations and uses a fresh body with explicit register sizing. Other application methods that call `VMRunner.invoke` retain their original bodies. [Upstream attribution](../NOTICE)
+- `neofilmExtensionPatch` (`shared/NeoFilmExtensionPatch.kt`): Bundles `extensions/neofilm.mpe` and hooks `NeoFilmApplication.onCreate` → `NeoFilmPrefs.init(this)`.
 - `settingsActionDispatcherPatch` (`shared/SettingsActionDispatcherPatch.kt`): Resolves Context-capturing `Function0` (`ba.h`) from `SettingsAboutCardFingerprint` and injects sentinel `98` → `FilmCraftSettingsDialog.show` and sentinel `99` → `CameraInfoDialog.show` exactly once so `FilmCraft settings` and `Camera hardware info` never conflict.
 - `FilmCraftConfigHelpers.kt`: Top-level `setFilmCraftConfigBoolean`, `setFilmCraftConfigInt`, `setFilmCraftConfigString` (note: Morphe Patcher 2.5 `execute { ... }` uses context-free `mutableClassDefBy`, not `BytecodePatchContext` receiver).
 
@@ -66,8 +67,7 @@
 1. **Never search backward for `SGET_OBJECT` in `packed-switch` lambdas** — always target the case's own `RETURN_OBJECT` (or verify `SGET_OBJECT` is immediately followed by `RETURN_OBJECT`).
 2. **Always audit JADX output on Mac for `Type inference failed`** across every modified class — it catches ART `VerifyError` register-type merge bugs before they ever reach the phone.
 3. **Never use `floatOption`** or option keys containing Morphe Desktop's file/folder picker heuristic words (`file`, `path`, `folder`, `icon`, `image`, `logo`, `banner`, `png`, `jpg`).
-4. **Never touch `com.pairip.*`, Play Billing, or RevenueCat entitlements** — keep third-party patches strictly separate in Morphe Manager.
-
+4. Keep PairIP edits within the authorized NeoFilm `1.6.5` compatibility patch. Preserve Play Billing, RevenueCat, and NeoFilm's Pro/VIP entitlement behavior.
 
 ### Color Lab native selector investigation (1.6.5)
 

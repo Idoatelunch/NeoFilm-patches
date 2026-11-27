@@ -2,11 +2,18 @@
 
 All notable changes to **FilmCraft Custom Patches for NeoFilm** are documented in this file.
 
-## [Unreleased]
+## [1.2.0] (Unreleased)
 
 ### Added
 
 - Added the optional FilmCraft Color Lab patch with five original film looks, adjustable strength, warmth and fade, and three local recipe slots. The five stocks use native canisters under a FilmCraft category in Camera and Darkroom, an Original baseline and independently generated LUTs. Each saved slot displays its controls, and individual settings edits preserve the latest selection and other adjustments.
+
+- Adapted Doom's `Disable PairIP license check` for NeoFilm `1.6.5` (version code `52`). Every FilmCraft feature requires it automatically from the same `.mpp`.
+- Added upstream attribution and the [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md).
+
+### Fixed
+
+- Corrected the bundle's `Source` metadata to point to the FilmCraft GitHub repository.
 
 ## [1.1.0] - 2026-11-26
 
