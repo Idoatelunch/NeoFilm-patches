@@ -1,23 +1,31 @@
 package dev.filmcraft.extension.neofilm;
 
-/** Changes only the stock snooze timeout, after NeoFilm compares its own dismissal key. */
+import java.lang.reflect.Field;
+
 public final class UpdateReminder {
-    private static final ThreadLocal<Boolean> optional = new ThreadLocal<>();
     private UpdateReminder() {}
-    public static void clear() { optional.remove(); }
-    public static void observe(Object update) {
-        clear();
-        if (!NeoFilmPrefs.remindOnce() || update == null) return;
-        try {
-            Object play = update.getClass().getMethod("getPlayUpdateInfo").invoke(update);
-            if (play == null) optional.set(true);
-        } catch (ReflectiveOperationException ignored) {
-            // Unknown update metadata keeps NeoFilm's normal reminder.
-        }
+
+    private static Field field(Object play, String name) throws ReflectiveOperationException {
+        Field field = play.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
     }
-    public static long interval() {
-        boolean dismissed = Boolean.TRUE.equals(optional.get());
-        clear();
-        return dismissed ? Long.MAX_VALUE : 86_400_000L;
+
+    public static boolean skip(Object update, String dismissedKey) {
+        if (!NeoFilmPrefs.remindOnce() || dismissedKey == null || update == null) return false;
+        try {
+            Class<?> type = update.getClass();
+            if (!dismissedKey.equals(type.getMethod("getDismissKey").invoke(update))) return false;
+            Object play = type.getMethod("getPlayUpdateInfo").invoke(update);
+            if (play == null) return true;
+            int status = field(play, FilmCraftConfig.updateStatusField()).getInt(play);
+            // UNKNOWN and INSTALLED are idle. Preserve pending, downloading, installing and downloaded.
+            return (status == 0 || status == 4) &&
+                field(play, FilmCraftConfig.updateAvailabilityField()).getInt(play) == 2 &&
+                !field(play, FilmCraftConfig.updateStartedField()).getBoolean(play) &&
+                field(play, FilmCraftConfig.flexibleIntentField()).get(play) != null;
+        } catch (ReflectiveOperationException | RuntimeException unknown) {
+            return false;
+        }
     }
 }

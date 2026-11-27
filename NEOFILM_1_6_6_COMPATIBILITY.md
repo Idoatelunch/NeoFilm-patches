@@ -353,3 +353,5 @@ If FilmCraft adds an **opt-in** setting in FilmCraft Settings (default **Off**, 
 ### Cloud implementation follow-up
 
 The tables above describe Antigravity’s original comparison at dev commit 0ef7b89. The candidate PR introduces a separate ordinary-feature MPP for build 53. The new bytecode edits require fresh local validation. See [the two-version checklist](docs/COMPATIBILITY.md).
+
+Antigravity subsequently verified identical automatic coroutine and Play info bodies for builds 52 and 53. The hook branches after the force guard and before getDismissKey overwrites the update register. Its skip destination is the stock isChecking cleanup. Constructor parameter stores provide the availability, install status and flexible intent fields. A dismissed idle flexible update is eligible only with availability 2 and a flexible intent. A started flow, downloaded or active install, different version key, or unknown metadata retains stock behavior. The manual coroutine and passive update state are outside the hook.

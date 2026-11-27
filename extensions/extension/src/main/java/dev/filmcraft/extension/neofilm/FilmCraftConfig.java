@@ -33,6 +33,12 @@ public final class FilmCraftConfig {
         }
     }
 
+    // Field names rewritten from the target Play info constructor by the settings patch.
+    public static String updateAvailabilityField() { return "availability"; }
+    public static String updateStatusField() { return "status"; }
+    public static String flexibleIntentField() { return "flexible"; }
+    public static String updateStartedField() { return "started"; }
+
     private FilmCraftConfig() {
     }
 

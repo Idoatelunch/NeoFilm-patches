@@ -92,3 +92,5 @@ The user reported a physical-device pass for all FilmCraft v1.3.0 features exerc
 ### Build 53 candidate
 
 Antigravity’s baseline matched 42 of 43 fingerprints and validated seven of eight ordinary patches on build 53. The refactored exporter, automatic reminder hook and revised Compose fingerprints require new on-APK checks on both versions. Cloud fixtures exercise stem formatting and sequence consumption, reminder preference reset and timeout selection, target classification and existing photography state. [Mac and device checklist](COMPATIBILITY.md#antigravity-acceptance-checklist)
+
+Reminder fixtures cover the disabled preference, first offer, different version, same-version dismissal, flexible and immediate-only Play updates, availability 3, a started flow, downloaded status, unknown field layout and reset. The Mac audit must confirm both branch destinations and constructor parameter stores in the patched APKs.

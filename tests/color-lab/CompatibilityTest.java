@@ -6,9 +6,16 @@ public class CompatibilityTest {
     public static class Update {
         private final Object info;
         Update(Object info) { this.info = info; }
+        public String getDismissKey() { return "53"; }
         public Object getPlayUpdateInfo() { return info; }
     }
 
+    static class Play {
+        int availability = 2;
+        int status;
+        Object flexible = new Object();
+        boolean started;
+    }
     public static void main(String[] args) {
         Context ctx = new Context();
         NeoFilmPrefs.init(ctx);
@@ -18,14 +25,27 @@ public class CompatibilityTest {
         assert ExportFilenameHook.studioStem("frame", 19).equals("EXPORT_19_0003");
         assert !NeoFilmPrefs.remindOnce();
         Update optional = new Update(null);
-        UpdateReminder.observe(optional);
-        assert UpdateReminder.interval() == 86_400_000L;
+        assert !UpdateReminder.skip(optional, "53");
         NeoFilmPrefs.setRemindOnce(ctx, true);
         NeoFilmPrefs.reloadCache(ctx);
-        UpdateReminder.observe(optional);
-        assert UpdateReminder.interval() == Long.MAX_VALUE;
-        UpdateReminder.observe(new Update(new Object()));
-        assert UpdateReminder.interval() == 86_400_000L;
+        assert UpdateReminder.skip(optional, "53");
+        assert !UpdateReminder.skip(optional, null);
+        assert !UpdateReminder.skip(optional, "52");
+        Play play = new Play();
+        Update store = new Update(play);
+        assert UpdateReminder.skip(store, "53");
+        play.availability = 3;
+        assert !UpdateReminder.skip(store, "53");
+        play.availability = 2;
+        play.status = 11;
+        assert !UpdateReminder.skip(store, "53");
+        play.status = 0;
+        play.started = true;
+        assert !UpdateReminder.skip(store, "53");
+        play.started = false;
+        play.flexible = null;
+        assert !UpdateReminder.skip(store, "53");
+        assert !UpdateReminder.skip(new Update(new Object()), "53");
         NeoFilmPrefs.resetFilmCraftSettings(ctx);
         assert !NeoFilmPrefs.remindOnce();
         assert FilmCraftConfig.Target.status("com.zerodev.neofilm","1.6.6",53).equals("Testing candidate");
