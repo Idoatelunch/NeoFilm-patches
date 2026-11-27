@@ -169,4 +169,4 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 ## PairIP Compatibility
 
 - The unreleased FilmCraft bundle automatically adds the NeoFilm `1.6.5` compatibility patch when you select a feature. Load just the FilmCraft `.mpp` for this workflow. [Installation guide](INSTALLATION.md#unreleased-one-bundle-workflow)
-- The delivered v1.1.0 bundle predates the integration. Use the SHA-256 to distinguish the delivered file from a development build that still uses the same filename. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
+- The delivered v1.1.0 bundle predates the integration. The unreleased development bundle is `patches-1.2.0.mpp`. [Mac mini validation checklist](PAIRIP_VALIDATION.md)

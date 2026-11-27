@@ -4,7 +4,7 @@ See also `delivery-v1.1.0/INSTALLATION_GUIDE.md` in the v1.1.0 delivery bundle f
 
 ## Unreleased One-Bundle Workflow
 
-For authorized testing with a build from the integration branch, load its FilmCraft `.mpp` as the only patch source. Select any of the seven features using the unmodified NeoFilm `1.6.5` `.xapk` (version code `52`). Morphe adds `Disable PairIP license check` automatically. Use the build's SHA-256 to distinguish it from the delivered v1.1.0 file, which has the same filename. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
+For authorized testing with a build from the integration branch, load its FilmCraft `.mpp` as the only patch source. Select any of the seven features using the unmodified NeoFilm `1.6.5` `.xapk` (version code `52`). Morphe adds `Disable PairIP license check` automatically. Use the unreleased `patches-1.2.0.mpp` and record its build SHA-256. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
 
 The remaining steps describe the delivered v1.1.0 bundle.
 

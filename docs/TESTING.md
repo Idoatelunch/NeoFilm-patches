@@ -1,8 +1,18 @@
-# Testing & Verification Report (v1.1.0)
+# Testing & Verification Report
 
-The results below cover the delivered v1.1.0 bundle. Track the unreleased single-bundle PairIP integration with the [Mac mini validation checklist](PAIRIP_VALIDATION.md).
+## FilmCraft v1.2.0 (Unreleased)
 
-This report strictly separates **static, compilation, patching, and bytecode verification completed on Mac mini M1** from **physical on-device runtime testing pending on the Samsung Galaxy A35 5G (Android 17 / One UI 9)**.
+| Verification | Status | Evidence |
+|---|---|---|
+| Codex Cloud build and API 26 check | **Passed** | `./gradlew buildAndroid checkAndroidApi --offline --no-daemon` produced `patches-1.2.0.mpp`. The bundle manifest and embedded runtime report `1.2.0`. |
+| Physical-device runtime | **Passed** | The project owner reported that all seven runtime checks for PR #7 passed on a Samsung Galaxy A35 5G running Android 17 / One UI 9. The test covered the integration before the version bump. |
+| Mac mini static APK verification | **Pending** | Antigravity still needs to run the stock XAPK patch matrix, SDK verification, signature and manifest checks, and JADX/Smali audit. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+
+Existing NeoFilm data and preferences survived uninstallation and reinstallation on the tested device. The mechanism is unverified, and the observation applies to this test run.
+
+## FilmCraft v1.1.0 (Delivered)
+
+The following sections record earlier testing of the delivered v1.1.0 bundle.
 
 ---
 
@@ -39,9 +49,9 @@ All tests below were executed against the verified unmodified Play-signed `NeoFi
 
 ---
 
-## 2. Pending Physical Device Runtime Verification (Galaxy A35 5G)
+## 2. Historical v1.1.0 Device Test Plan (Galaxy A35 5G)
 
-No Android emulator/AVD is installed on the Mac mini, and real hardware validation on the **Samsung Galaxy A35 5G (Android 17 / One UI 9)** — including compatibility alongside Doom's third-party Morphe patches — must be executed on-device using `delivery-v1.1.0/RUNTIME_TESTING_CHECKLIST.md`:
+The v1.1.0 device test plan in `delivery-v1.1.0/RUNTIME_TESTING_CHECKLIST.md` covered the following items.
 
 - App launch stability on Android 17 / One UI 9 (including alongside Doom's separate Morphe patches).
 - `NeoFilm → Settings → FILMCRAFT → ◈ FilmCraft` visual match (dark charcoal/amber theme), scrolling, sliders, switches, live filename preview, placeholder chips, album validation, haptic preview, and safe Reset FilmCraft Settings.

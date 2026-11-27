@@ -2,8 +2,9 @@
 
 - **Last updated** 2026-11-27
 - **Integration branch** `dev`
-- **Current version** `1.1.0`
-- **Bundle artifact** `patches/build/libs/patches-1.1.0.mpp` (delivered copies are in `delivery-v1.1.0/` and `delivery/` for v1.1.0 and v1.0.0 respectively)
+- **Development version** `1.2.0` (unreleased)
+- **Development bundle** `patches/build/libs/patches-1.2.0.mpp`
+- **Latest delivered version** `1.1.0` in `delivery-v1.1.0/`
 
 ---
 
@@ -18,14 +19,15 @@
 | **v1.1.0** Live runtime prefs upgrade for all 5 v1.0.0 patches | **Complete & Static-Verified** | `Customize camera feedback`, `Custom export filenames`, `Remember camera preferences`, `Camera hardware info`, and `Analog imperfections` all read live settings from extended `NeoFilmPrefs` using Morphe patch options as initial defaults only. |
 | **v1.1.0** Static, solo, combined, subset, SDK & 30-class JADX verification | **Complete** | All solo/combined/custom/subset `--validate` builds, `--verify-with-sdk` (**0** non-Amazon issues), `apksigner` v2 verify, `aapt2` permissions diff (**0** diff lines), and full 30-class JADX `Type inference failed` audit passed. |
 | **v1.1.0** Private Google Drive delivery | **Complete & Updated** | Updated in place inside private Drive folder `FilmCraft Custom Patches v1.1.0` (`patches-1.1.0.mpp` SHA-256 `0a5fd0b9472cf0d60e68b66559c0765d36467fb4215fa005c39fa22c7ee78cc0`). |
-| **v1.1.0** Physical runtime re-test (Galaxy A35 5G) | **In Progress on User Device** | Initial v1.1.0 test caught Settings `ca/g0` crash & top-bar empty Pro square (both fixed in `3445ea8`). Re-test of updated `patches-1.1.0.mpp` pending on user's Galaxy A35 5G (Android 17 / One UI 9). |
+| **v1.1.0** Initial physical runtime test (Galaxy A35 5G) | **Historical** | Initial v1.1.0 test caught the Settings `ca/g0` crash and empty Pro square, both fixed in `3445ea8`. The current PR #7 device result is recorded below. |
 
-## Unreleased PairIP Integration
+## v1.2.0 PairIP Integration (Unreleased)
 
 - The project owner confirmed NeoFilm rights-holder authorization to modify the PairIP license and integrity checks for `1.6.5` and share the patch in this private repository.
 - Each of the seven NeoFilm feature patches declares Doom's adapted compatibility patch as a required dependency. All eight patch entries target `com.zerodev.neofilm` `1.6.5` (version code `52`). The bundle uses the existing FilmCraft extension and Gradle configuration.
-- Codex Cloud passed `./gradlew buildAndroid checkAndroidApi --offline --no-daemon`. The built bundle loaded in Morphe Patcher `2.5.0`. Inspection confirmed the seven dependencies, the 23 existing patch options, and a byte-for-byte match for the baseline `extensions/neofilm.mpe`.
-- Antigravity still needs to compare the integrated bundle against the previously tested two-source setup on the authorized stock `.xapk`, then run the device checklist. [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
+- **Cloud build — Passed.** `./gradlew buildAndroid checkAndroidApi --offline --no-daemon` passed for the original integration and the `1.2.0` build. Inspection of the original integration confirmed the seven dependencies and 23 existing options. The `1.2.0` bundle uses the same patch DEX and reports the new version in its manifest and embedded runtime.
+- **Physical device — Passed.** The project owner reported all seven runtime checks passed for PR #7 on the Galaxy A35 5G (Android 17 / One UI 9) before the version bump. Existing NeoFilm data and preferences survived uninstallation and reinstallation on that device. The mechanism is unverified. [Testing report](docs/TESTING.md)
+- **Mac mini static verification — Pending.** Antigravity still needs to patch the authorized stock XAPK and verify the resulting APK with the SDK, APK signature and manifest checks, and the JADX/Smali audit. [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
 
 ---
 
