@@ -84,3 +84,7 @@ The host fixtures exercise category registration, all five stock IDs, stable lis
 Run `scripts/test-analog.sh` and `scripts/test-color-lab.sh` with JDK 21, then `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`. To regenerate the contact sheet, pass `docs/images/analog-profiles.png` to the Analog test. The host rasterizer exercises production Android draw commands using Java2D. Tests cover migrated legacy intensity, profile defaults, deterministic output, per-effect isolation and zero levels.
 
 On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authentic and Expired film at default and full master strength. Check borders, capture latency, full-size Darkroom previews, randomization and restart persistence. Verify all three update links and status rows. 1.6.6 and reminder classification await original APK analysis. [Review checklist](COMPATIBILITY.md)
+
+### Galaxy A35 5G result
+
+The user reported a physical-device pass for all FilmCraft v1.3.0 features exercised on their Samsung Galaxy A35 5G, including the enhanced Analog profiles. This result predates the 50% default change. Host checks cover the new default, reset and preservation of saved 35% and legacy 68% values. Other devices, unreported patch combinations, NeoFilm 1.6.6 and a physical check of the final default remain outside this result.

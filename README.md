@@ -19,7 +19,7 @@ FilmCraft is an independent customization project unaffiliated with ZERO dev (Ne
 
 ## v1.3.0 beta preparation
 
-Native Color Lab remains available in Camera and Darkroom. Analog imperfections adds Subtle, Authentic and Expired film profiles, plus independent effect levels. Open **Settings → FilmCraft → Updates & Compatibility** to check the installed and supported versions. [Compatibility review](docs/COMPATIBILITY.md) · [Synthetic Analog comparison](docs/images/analog-profiles.png)
+Native Color Lab remains available in Camera and Darkroom. Analog imperfections adds Subtle, Authentic and Expired film profiles, plus independent effect levels. Start with Authentic at 50% master intensity. Open **Settings → FilmCraft → Updates & Compatibility** to check the installed and supported versions. [Compatibility review](docs/COMPATIBILITY.md) · [Synthetic Analog comparison](docs/images/analog-profiles.png)
 
 ## Included Patches (`v1.1.0`)
 

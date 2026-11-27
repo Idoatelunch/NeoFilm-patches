@@ -122,7 +122,7 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 | Setting | Range / Choices | Default | What It Changes |
 |---|---|---|---|
 | **Enable analog imperfections** | Master switch (`ON` / `OFF`) | `ON` | Globally turns all organic analog post-processing on or off. |
-| **Intensity** | `0%` – `100%` slider | `35%` | Master strength of all enabled analog effects (`0%` disables output; `35%` = subtle classic 35mm). |
+| **Intensity** | `0%` – `100%` slider | `50%` | Master strength of all enabled analog effects. `0%` disables output. |
 | **Color drift** | Switch (`ON` / `OFF`) | `ON` | Adds subtle per-shot warm amber, cool cyan-green, soft rose, or archival paper emulsion shift. |
 | **Organic dust** | Switch (`ON` / `OFF`) | `ON` | Adds resolution-scaled micro-dust specks, delicate cellulose lint fibers, and occasional subtle film-transport hairlines (at >=45% intensity). |
 | **Edge patina** | Switch (`ON` / `OFF`) | `ON` | Adds asymmetric warm edge light-seal patina along one edge/corner. |
@@ -133,7 +133,7 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 - **How to Verify:**
   1. Set **Intensity** to `80%`, capture two consecutive shots — inspect them in Studio/Darkroom and verify visible warm edge patina, subtle off-center vignette, organic dust/fibers, and shot-to-shot variation.
   2. Toggle **Enable analog imperfections** `OFF`, capture a third shot — confirm completely clean native NeoFilm rendering.
-  3. Re-enable at `35%` and verify Darkroom frame borders remain unaffected by dust or patina.
+  3. Re-enable at `50%` and verify Darkroom frame borders remain unaffected by dust or patina.
 
 ---
 
@@ -193,7 +193,7 @@ Use **Save recipe** and **Load recipe** to store and recall up to three sets of 
 
 ## Analog aging profiles and compatibility
 
-Open **NeoFilm → Settings → FilmCraft → Analog imperfections**. Authentic is the fresh-install default. Choose Subtle for the earlier look or Expired film for heavier aging. Master intensity scales the entire pass. Each effect also has its own toggle and percentage. Set a percentage to zero to omit that effect. Randomize every render generates fresh aging. Existing saved Analog overrides retain Subtle at migration.
+Open **NeoFilm → Settings → FilmCraft → Analog imperfections**. Start with Authentic at 50% master intensity. Reset FilmCraft Settings restores that recommendation. Existing saved master intensity is retained until changed or reset. An explicit Morphe intensity choice applies on first use when there is no saved intensity. Choose Subtle for the earlier look or Expired film for heavier aging. Master intensity scales the entire pass. Each effect also has its own toggle and percentage. Set a percentage to zero to omit that effect. Randomize every render generates fresh aging. Existing saved Analog overrides retain Subtle at migration.
 
 ![Synthetic comparison of profiles and isolated effects](images/analog-profiles.png)
 

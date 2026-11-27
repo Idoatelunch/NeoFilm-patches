@@ -2,7 +2,7 @@
 
 | Package | Version | Build | Status |
 |---|---|---|---|
-| com.zerodev.neofilm | 1.6.5 | 52 | Supported target. FilmCraft v1.3.0 changes await device QA. |
+| com.zerodev.neofilm | 1.6.5 | 52 | Supported target. User-reported Galaxy A35 5G pass for tested v1.3.0 features. Final 50% default awaits device validation. |
 | com.zerodev.neofilm | 1.6.6 | Pending original manifest | Under investigation |
 
 The weekly **NeoFilm compatibility watch** runs the photography host tests on dev and compares the US Google Play listing with the reviewed target. A version difference or unreadable listing flags the run for review. The scheduled workflow must exist on the default branch. Regional staged rollouts can differ. Reviewers can also run the workflow manually.
