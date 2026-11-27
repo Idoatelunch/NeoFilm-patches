@@ -7,7 +7,7 @@ public final class RenderEffectsHook {
     }
 
     public static void apply(Bitmap bitmap, Long timestamp, int grainSeed) {
-        if (FilmCraftConfig.isColorLabPatchInstalled()) {
+        if (FilmCraftConfig.isColorLabPatchInstalled() && NeoFilmPrefs.isColorLabEnabled()) {
             ColorLab.apply(bitmap, NeoFilmPrefs.getColorLab());
         }
         if (FilmCraftConfig.isAnalogPatchInstalled()) {

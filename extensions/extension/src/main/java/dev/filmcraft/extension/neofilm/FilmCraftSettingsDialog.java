@@ -831,6 +831,8 @@ public final class FilmCraftSettingsDialog {
 
     private static void populateColorLabCard(Context ctx, float d, LinearLayout card) {
         card.removeAllViews();
+        addToggleRow(ctx, d, card, "Enable Color Lab", "Apply the active film look on the next render",
+            NeoFilmPrefs.isColorLabEnabled(), enabled -> NeoFilmPrefs.setColorLabEnabled(ctx, enabled));
         ColorLab.Settings settings = NeoFilmPrefs.getColorLab();
         Button lookButton = createActionButton(ctx, d, "Film look · " + settings.look.label,
             COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
@@ -875,6 +877,17 @@ public final class FilmCraftSettingsDialog {
         Button load = createActionButton(ctx, d, "Load recipe", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
         load.setOnClickListener(view -> showColorLabRecipes(ctx, false, () -> populateColorLabCard(ctx, d, card)));
         card.addView(load);
+
+        Button reset = createActionButton(ctx, d, "Reset Color Lab settings", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        reset.setOnClickListener(view -> new AlertDialog.Builder(ctx)
+            .setTitle("Reset Color Lab settings?")
+            .setMessage("Restore the master switch and active controls to their defaults. Saved recipes are kept.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Reset", (dialog, which) -> {
+                NeoFilmPrefs.resetColorLab(ctx);
+                populateColorLabCard(ctx, d, card);
+            }).show());
+        card.addView(reset);
     }
 
     private static void showColorLabRecipes(Context ctx, boolean saving, Runnable onLoaded) {

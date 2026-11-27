@@ -67,3 +67,10 @@
 2. **Always audit JADX output on Mac for `Type inference failed`** across every modified class — it catches ART `VerifyError` register-type merge bugs before they ever reach the phone.
 3. **Never use `floatOption`** or option keys containing Morphe Desktop's file/folder picker heuristic words (`file`, `path`, `folder`, `icon`, `image`, `logo`, `banner`, `png`, `jpg`).
 4. **Never touch `com.pairip.*`, Play Billing, or RevenueCat entitlements** — keep third-party patches strictly separate in Morphe Manager.
+
+
+### Color Lab native selector investigation (1.6.5)
+
+The existing export fingerprint identifies `SettingsRepositoryImpl.setSelectedFilmId(String, Continuation)`. Color Lab observes this setter directly to clear an active grade when NeoFilm records a film selection. Selector coverage and callback timing require validation on the stock APK.
+
+The Free-only fingerprints identify list filtering in `FilmMood.Companion`. They do not describe construction of a new category or stock, the two pickers’ selection callbacks, or the lookup used by camera and Darkroom when restoring a stock ID. The existing render hook runs after the stock processing stage. At that point the source colors, before the stock curve and LUT, cannot be recovered reliably. Native integration needs the stock catalog and mood definitions, the two picker call sites, the identity recipe or neutral render input, and the thumbnail and live-preview render paths from the authorized 1.6.5 build. Until those are identified the selectable looks in FilmCraft Settings use the existing post-processing path.
