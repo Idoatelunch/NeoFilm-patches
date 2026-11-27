@@ -31,6 +31,8 @@
 
 ## FilmCraft Color Lab (Unreleased)
 
+- Settings edits now preserve concurrent changes to other Color Lab controls. Recipe pickers show saved values and load occupied slots. Repeatable host tests passed for the preference callback and rendering across tile boundaries. Native integration awaits Antigravity’s selector and renderer report.
+
 - Optional patch for NeoFilm `1.6.5` with five original film looks, live color controls, and three saved Color Lab recipes. It uses the FilmCraft Settings entry and the existing pre-border render hook. [User guide](docs/USER_GUIDE.md#filmcraft-color-lab)
 - The cloud build and API 26 check passed. Bundle inspection confirmed the new optional entry, all seven existing patches and their 23 options, and the shared render dependency for Color Lab and Analog imperfections.
 - On-APK Morphe patching, Mac mini JADX verification, and device testing are pending. [Validation checklist](docs/TESTING.md#filmcraft-color-lab-unreleased)
