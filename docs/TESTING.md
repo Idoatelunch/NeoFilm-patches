@@ -46,3 +46,12 @@ No Android emulator/AVD is installed on the Mac mini, and real hardware validati
 - Persistence across force-close and app restarts without resetting user changes back to patch defaults.
 - Live runtime updates for Camera feedback, Photo export (Camera, Darkroom, Studio, Collage, RAW DNG), Camera preferences (zoom/flash across restarts & lens switches), Camera hardware diagnostics & Copy Report, and Analog imperfections (master switch + 0–100 intensity + individual toggles).
 - Free-only mode across Camera, Film Selector, Recipe Lab, Darkroom, Studio, and Settings (no empty spaces, no empty mood tabs, no dead buttons, **Restore Purchases** still visible & working, and clean restoration if toggled off).
+
+## FilmCraft Color Lab (Unreleased)
+
+`./gradlew buildAndroid checkAndroidApi --offline --no-daemon` passed in Codex Cloud. Bundle inspection confirmed the optional patch and embedded extension. A JVM check with synthetic bitmaps covered the five grades, strength interpolation, alpha, tiled processing, and recipe serialization. Local APK and device validation are pending.
+
+- On the Mac mini, run Morphe with `--validate` on NeoFilm `1.6.5` for Color Lab alone, Analog imperfections alone, and both together. Check with JADX or Smali that exactly one `RenderEffectsHook.apply` call reaches each of the three pre-border render paths. Run the project SDK, signature and manifest checks.
+- On-device, try all five looks from FilmCraft Settings with the same stock and image. Check a new capture, a Darkroom re-render, and a full-size export. Verify the grade stays inside the image boundary and compare Off, 0% and 100% strength. Confirm small stock swatches remain legible and check capture and export latency on full-size images.
+- Save distinct settings in all three recipe slots and confirm they survive a restart. Load and check all controls and the next render. Verify that cancelling a replacement keeps the recipe and that resetting FilmCraft Settings restores the active defaults while preserving all slots.
+- With Color Lab and Analog imperfections installed, toggle each separately and verify the combined image. With Free-only mode installed, verify the Color Lab controls and saved recipes remain available and NeoFilm continues to apply its existing subscription state.
