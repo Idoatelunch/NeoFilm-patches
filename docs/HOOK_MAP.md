@@ -57,7 +57,7 @@
 - `Custom export filenames` (`export/`): Hooks gallery saver (`pa/a.u`), RAW DNG (`CameraManagerImpl$saveDngToMediaStore$2`), `CameraManagerImpl.takePhoto`, and Collage saver (`b1/j`) for live template, `getExportAlbum()`, and `getJpegQuality()`.
 - `Remember camera preferences` (`preferences/`): Hooks camera UI state (`s9/n1`) and `SettingsRepositoryImpl$resetAllSettings$2` via `CameraPrefsHook`.
 - `Camera hardware info` (`camerainfo/`): Hooks Settings → About → VERSION (`y9/h0.invoke`) with `CameraInfoDialog.formatVersionSubtitle` and `ba.h` sentinel `99`.
-- `Analog imperfections` (`analog/`): Hooks all 3 render paths in `FilmToneEngine$applyFilmFilter$2` immediately pre-border (`FilmFrameBorder`) via `AnalogImperfectionsEngine`.
+- `Analog imperfections` (`analog/`) and `FilmCraft Color Lab` (`colorlab/`) share `shared/RenderEffectsPatch.kt`. It injects one `RenderEffectsHook.apply` call into each of the three pre-border merge points in `FilmToneEngine$applyFilmFilter$2`. The extension runs Color Lab first and Analog imperfections second according to the installed-patch flags.
 
 ---
 

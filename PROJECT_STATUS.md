@@ -29,6 +29,12 @@
 
 ---
 
+## FilmCraft Color Lab (Unreleased)
+
+- Optional patch for NeoFilm `1.6.5` with five original film looks, live color controls, and three saved Color Lab recipes. It uses the FilmCraft Settings entry and the existing pre-border render hook. [User guide](docs/USER_GUIDE.md#filmcraft-color-lab)
+- The cloud build and API 26 check passed. Bundle inspection confirmed the new optional entry, all seven existing patches and their 23 options, and the shared render dependency for Color Lab and Analog imperfections.
+- On-APK Morphe patching, Mac mini JADX verification, and device testing are pending. [Validation checklist](docs/TESTING.md#filmcraft-color-lab-unreleased)
+
 ## Future Roadmap Candidates
 
 - Optional **Free-only mode** toggle to hide the non-functional **Restore Purchases** row on re-signed non-root builds.

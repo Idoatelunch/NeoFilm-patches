@@ -166,6 +166,22 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 
 ---
 
+## FilmCraft Color Lab
+
+Enable the optional **FilmCraft Color Lab** patch in Morphe. It includes the FilmCraft Settings entry. Open **NeoFilm → Settings → FilmCraft → COLOR LAB** and pick a look.
+
+| Look | Effect |
+|---|---|
+| Amber Dusk | Warm amber midtones with gentle contrast |
+| Rain Glass | Cool blues and stronger contrast |
+| Soft Jade | Soft contrast and green midtones |
+| Dune Print | Muted colors with a warm, soft finish |
+| Silver Salt | High-contrast monochrome at 100% strength and neutral warmth |
+
+**Strength** blends the look with the NeoFilm render, **Warmth** sets the midtone color, and **Fade** lifts blacks. **Off** or **0% strength** disables the grade. Changes apply the next time a supported image is rendered, such as a new capture or a regenerated Darkroom preview. Color Lab grades the result of your current NeoFilm stock. It leaves small picker swatches and high-precision or wide-gamut buffers alone.
+
+Use **Save recipe** and **Load recipe** to store and recall up to three sets of Color Lab controls. These slots are stored on the device. Reset FilmCraft Settings restores the current controls to patch-time defaults and keeps the saved recipes.
+
 ## Compatibility with Third-Party Morphe Patches (e.g. Doom's Patches)
 
 - **Clean Separation:** FilmCraft does **not** bundle, modify, or replace any third-party patches (such as Doom's Morphe patches), and FilmCraft itself strictly preserves NeoFilm's purchase entitlement checks and Google Play PairIP (`com.pairip.*`).

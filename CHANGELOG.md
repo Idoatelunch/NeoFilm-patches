@@ -2,6 +2,12 @@
 
 All notable changes to **FilmCraft Custom Patches for NeoFilm** are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Added the optional FilmCraft Color Lab patch with five original film looks, adjustable strength, warmth and fade, and three local recipe slots.
+
 ## [1.1.0] - 2026-11-26
 
 ### Added
