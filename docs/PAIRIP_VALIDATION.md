@@ -1,6 +1,8 @@
 # NeoFilm PairIP validation on the Mac mini
 
-Use the exact PR commit and the authorized, unmodified Play-signed NeoFilm `1.6.5` XAPK (`com.zerodev.neofilm`, version code `52`, `arm64-v8a` and `xxhdpi`). Record the commit, input and output SHA-256 hashes, Mac CLI version, Manager version, and device OS. Keep the XAPK, generated APKs, logs, diffs, and decompiled output in ignored `work/` directories. The unreleased artifact is `patches-1.2.0.mpp`. Mac static verification is pending. The project owner reported all seven physical-device runtime checks passed on the pre-bump PR #7 build. [Testing report](TESTING.md)
+Use the exact PR commit and the authorized, unmodified Play-signed NeoFilm `1.6.5` XAPK (`com.zerodev.neofilm`, version code `52`, `arm64-v8a` and `xxhdpi`). Record the commit, input and output SHA-256 hashes, Mac CLI version, Manager version, and device OS. Keep the XAPK, generated APKs, logs, diffs, and decompiled output in ignored `work/` directories. The unreleased artifact is `patches-1.2.0.mpp`.
+
+Antigravity completed independent bundle and code QA at `213f8b6` with 9 passed, 0 failed, and 3 skipped. APK-level verification, functional PairIP review, and final v1.2.0 runtime testing remain outstanding. [Testing report](TESTING.md)
 
 ## 1. Build and inspect the bundle
 
@@ -44,9 +46,9 @@ Use the exact PR commit and the authorized, unmodified Play-signed NeoFilm `1.6.
 - [ ] Use JADX and Smali to review every touched PairIP class and the existing FilmCraft hook set documented in the project. Require zero new `Type inference failed`, `JADX ERROR`, invalid try-range, register, or method-reference errors. Check the license-init state field resolves, the static repeated-check flag is disabled after initialization, and NeoFilm's `onCreate` still initializes `NeoFilmPrefs`. [Hook map](HOOK_MAP.md) · [v1.1.0 testing report](TESTING.md)
 - [ ] Compare with a local build made using the exact Doom bundle and FilmCraft options from the known-good two-source session. Inspect any non-PairIP callers of `VMRunner.invoke` in the stock APK. The integrated patch preserves those method bodies, so check how any retained caller handles the patched VM runner return. Compare RevenueCat, Play Billing, and subscription method bodies against stock. The existing `Free-only mode` adds a passive `isProUser` observer when selected.
 
-## 3. Morphe Manager and Galaxy A35 reference checklist
+## 3. Final v1.2.0 runtime verification on the Galaxy A35
 
-Use these steps for any future rerun. The PR #7 physical-device result is recorded in the testing report.
+The earlier PR #7 physical-device pass covered the build before the version bump. Run these checks on the final v1.2.0 bundle.
 
 - [ ] Back up custom recipes and unexported photos first. Patch the authorized XAPK in Morphe Manager using only the verified PR `.mpp`. Test a fresh install and, if available, an update signed with the same Manager keystore. Record the signer used for each run.
 - [ ] Cold-launch after fresh install. Complete onboarding and enter the camera. Repeat after force-stop, after background/foreground, and with the network disconnected and reconnected. Leave the app running long enough to cover the repeated-check interval observed in local analysis. Look for a persistent Google Play prompt, process exit, or startup crash. Compare with the already working two-source build and retain relevant Logcat excerpts for any discrepancy.

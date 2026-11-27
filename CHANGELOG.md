@@ -9,6 +9,10 @@ All notable changes to **FilmCraft Custom Patches for NeoFilm** are documented i
 - Adapted Doom's `Disable PairIP license check` for NeoFilm `1.6.5` (version code `52`). Every FilmCraft feature requires it automatically from the same `.mpp`.
 - Added upstream attribution and the [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md).
 
+### Fixed
+
+- Corrected the bundle's `Source` metadata to point to the FilmCraft GitHub repository.
+
 ## [1.1.0] - 2026-11-26
 
 ### Added

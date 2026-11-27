@@ -4,9 +4,12 @@
 
 | Verification | Status | Evidence |
 |---|---|---|
-| Codex Cloud build and API 26 check | **Passed** | `./gradlew buildAndroid checkAndroidApi --offline --no-daemon` produced `patches-1.2.0.mpp`. The bundle manifest and embedded runtime report `1.2.0`. |
-| Physical-device runtime | **Passed** | The project owner reported that all seven runtime checks for PR #7 passed on a Samsung Galaxy A35 5G running Android 17 / One UI 9. The test covered the integration before the version bump. |
-| Mac mini static APK verification | **Pending** | Antigravity still needs to run the stock XAPK patch matrix, SDK verification, signature and manifest checks, and JADX/Smali audit. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+| Codex Cloud build and API 26 check | **Passed** | `./gradlew buildAndroid checkAndroidApi --offline --no-daemon` rebuilt `patches-1.2.0.mpp` with the corrected `Source` manifest entry. The compiled patch DEX and embedded extension matched the pre-correction bundle byte for byte. |
+| Independent Mac mini bundle and code QA | **9 passed, 0 failed, 3 skipped** | Antigravity tested PR #7 at `213f8b6`. Passing coverage included local compilation, the Android API 26 check, `.mpp` integrity, a JADX audit of the compiled extension, feature and option parity, and a subscription-code audit. |
+| Earlier physical-device runtime | **Passed** | The project owner reported that all seven checks passed on a Samsung Galaxy A35 5G running Android 17 / One UI 9. The test covered the PR integration before the version bump. |
+| APK-level verification | **Outstanding** | Apply the v1.2.0 bundle to the authorized stock XAPK, then complete SDK, signature, manifest, and patched-APK JADX/Smali checks. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+| Functional PairIP review | **Outstanding** | Compare PairIP behavior with the working two-source setup and review retained VM callers on the patched NeoFilm APK. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+| Final v1.2.0 runtime testing | **Outstanding** | Run the final v1.2.0 build in Morphe Manager and on the Galaxy A35 5G. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
 
 Existing NeoFilm data and preferences survived uninstallation and reinstallation on the tested device. The mechanism is unverified, and the observation applies to this test run.
 

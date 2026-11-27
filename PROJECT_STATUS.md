@@ -25,9 +25,10 @@
 
 - The project owner confirmed NeoFilm rights-holder authorization to modify the PairIP license and integrity checks for `1.6.5` and share the patch in this private repository.
 - Each of the seven NeoFilm feature patches declares Doom's adapted compatibility patch as a required dependency. All eight patch entries target `com.zerodev.neofilm` `1.6.5` (version code `52`). The bundle uses the existing FilmCraft extension and Gradle configuration.
-- **Cloud build — Passed.** `./gradlew buildAndroid checkAndroidApi --offline --no-daemon` passed for the original integration and the `1.2.0` build. Inspection of the original integration confirmed the seven dependencies and 23 existing options. The `1.2.0` bundle uses the same patch DEX and reports the new version in its manifest and embedded runtime.
-- **Physical device — Passed.** The project owner reported all seven runtime checks passed for PR #7 on the Galaxy A35 5G (Android 17 / One UI 9) before the version bump. Existing NeoFilm data and preferences survived uninstallation and reinstallation on that device. The mechanism is unverified. [Testing report](docs/TESTING.md)
-- **Mac mini static verification — Pending.** Antigravity still needs to patch the authorized stock XAPK and verify the resulting APK with the SDK, APK signature and manifest checks, and the JADX/Smali audit. [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
+- **Cloud build — Passed.** The rebuilt `1.2.0` bundle advertises the FilmCraft GitHub repository in its `Source` metadata. The patch code and embedded extension match the pre-correction bundle byte for byte.
+- **Independent Mac mini QA — 9 passed, 0 failed, 3 skipped.** Antigravity verified local compilation, API 26, `.mpp` integrity, the compiled extension in JADX, feature and option parity, and subscription code at PR #7 commit `213f8b6`. [Testing report](docs/TESTING.md)
+- **Earlier physical-device testing — Passed.** All seven runtime checks passed on the Galaxy A35 5G (Android 17 / One UI 9) before the version bump. NeoFilm data and preferences survived uninstallation and reinstallation in that test. The mechanism is unverified. [Testing report](docs/TESTING.md)
+- **Outstanding for v1.2.0** APK-level verification, functional PairIP review, and final runtime testing. [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
 
 ---
 
