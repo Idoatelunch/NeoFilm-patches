@@ -10,7 +10,7 @@
 
 - **Target App:** NeoFilm — Vintage Film Camera (`com.zerodev.neofilm` v`1.6.5`, `versionCode` `52`, Play-signed `.xapk`)
 - **Active Integration Branch:** `dev` (do **not** make repo public or publish releases without explicit user approval)
-- **Current Version:** `1.1.0` (`gradle.properties`, tracked without secrets)
+- **Current Development Version:** `1.2.0` (unreleased) (`gradle.properties`, tracked without secrets)
 - **Namespaces / Branding:** `FilmCraft Custom Patches`, Gradle group `dev.filmcraft.patches`, Android extension namespace `dev.filmcraft.extension`, extension archive `extensions/neofilm.mpe`.
 - **Key Docs to Read First:** `PROJECT_STATUS.md`, `docs/HOOK_MAP.md`, `docs/TESTING.md`, `docs/USER_GUIDE.md`, and `docs/CODEX_CLOUD_HANDOFF.md`.
 

@@ -12,7 +12,8 @@ FilmCraft is an independent customization project unaffiliated with ZERO dev (Ne
 - **Version:** `1.6.5` (`versionCode` `52`, `minSdk` `26`, `targetSdk` `36`)
 - **Format:** Split APK bundle (`.xapk` with `arm64-v8a` + `xxhdpi`), automatically merged by Morphe Manager & Morphe Desktop.
 - **Original Play Signing Certificate SHA-256:** `e7d22f43386f60054eb26320bd1a579a5a27c4403badca2c9e9f5b096490127f`
-- **Current FilmCraft Release:** `v1.1.0`
+- **Latest delivered FilmCraft version** `v1.1.0`
+- **Development version** `v1.2.0` (unreleased)
 
 ---
 
@@ -65,16 +66,16 @@ source ~/Developer/tools/env.sh
 ```
 
 Compiled patch bundle output:
-`patches/build/libs/patches-1.1.0.mpp`
+`patches/build/libs/patches-1.2.0.mpp`
 
 Verify patches and patch an unmodified NeoFilm `1.6.5` `.xapk`:
 
 ```bash
-morphe list-patches --patches patches/build/libs/patches-1.1.0.mpp -d -p -v -o -i
+morphe list-patches --patches patches/build/libs/patches-1.2.0.mpp -d -p -v -o -i
 morphe patch \
-  --patches patches/build/libs/patches-1.1.0.mpp \
+  --patches patches/build/libs/patches-1.2.0.mpp \
   --validate \
-  --out work/test-v11-final/neofilm-1.6.5-v1.1.0-patched-test.apk \
+  --out work/test-v12/neofilm-1.6.5-v1.2.0-patched-test.apk \
   work/apk/NeoFilm_-_Vintage_Film_Camera_1.6.5_APKPure.xapk
 ```
 
