@@ -23,6 +23,11 @@ public class PrefsTest {
         assert !NeoFilmPrefs.isColorLabEnabled();
         assert NeoFilmPrefs.getColorLab().encode().equals(recipes[1]);
 
+        NeoFilmPrefs.setColorLabVisible(context, false);
+        NeoFilmPrefs.reloadCache(context);
+        assert !NeoFilmPrefs.isColorLabVisible();
+        NeoFilmPrefs.onNativeFilmSelected("fc_amber_dusk");
+        assert NeoFilmPrefs.getColorLab().encode().equals("AMBER_DUSK,34,23,27");
         // A pending slider edit must respect the selection at the time it commits.
         UnaryOperator<ColorLab.Settings> changeStrength = latest ->
             new ColorLab.Settings(latest.look, 81, latest.warmth, latest.fade);
@@ -35,6 +40,7 @@ public class PrefsTest {
         recipes[2] = "OFF,81,23,27";
         NeoFilmPrefs.resetColorLab(context);
         assert NeoFilmPrefs.isColorLabEnabled();
+        assert NeoFilmPrefs.showColorLabStocks();
         assert NeoFilmPrefs.getColorLab().encode().equals("OFF,75,0,0");
         for (int slot = 0; slot < recipes.length; slot++) {
             assert NeoFilmPrefs.getColorLabRecipe(context, slot).encode().equals(recipes[slot]);

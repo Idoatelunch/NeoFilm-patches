@@ -15,6 +15,20 @@ final class ColorLab {
         DUNE_PRINT("Dune Print", 65, -0.72f, 14, 9, -14),
         SILVER_SALT("Silver Salt", 0, 1.05f, 0, 0, 0);
 
+        String stockId() {
+            return id;
+        }
+
+        static Look fromStock(String id) {
+            if (id == null || !id.startsWith("fc_")) return OFF;
+            for (Look look : ALL) {
+                if (look != OFF && look.stockId().equals(id)) return look;
+            }
+            return OFF;
+        }
+
+        private static final Look[] ALL = values();
+        final String id;
         final String label;
         final int saturation;
         final float contrast;
@@ -23,6 +37,7 @@ final class ColorLab {
         final int blueTint;
 
         Look(String label, int saturation, float contrast, int redTint, int greenTint, int blueTint) {
+            this.id = "fc_" + name().toLowerCase(java.util.Locale.ROOT);
             this.label = label;
             this.saturation = saturation;
             this.contrast = contrast;
@@ -94,6 +109,28 @@ final class ColorLab {
             gradePixels(pixels, width * rowCount, curves, settings.look.saturation, settings.strength);
             bitmap.setPixels(pixels, 0, width, 0, top, width, rowCount);
         }
+    }
+
+    static int swatch(Settings settings) {
+        // The same neutral sample on every canister conveys the look's midtone tint.
+        int[] neutral = {0xff909090};
+        gradePixels(neutral, 1, makeCurves(settings), settings.look.saturation, settings.strength);
+        return neutral[0];
+    }
+
+    // Standard .cube lattice order: red changes fastest, blue slowest.
+    static int[] sampleCube(Settings settings, int size) {
+        int[] samples = new int[size * size * size];
+        for (int i = 0; i < samples.length; i++) {
+            int red = Math.round((i % size) * 255f / (size - 1));
+            int green = Math.round(((i / size) % size) * 255f / (size - 1));
+            int blue = Math.round((i / (size * size)) * 255f / (size - 1));
+            samples[i] = 0xff000000 | red << 16 | green << 8 | blue;
+        }
+        if (settings.look != Look.OFF && settings.strength != 0) {
+            gradePixels(samples, samples.length, makeCurves(settings), settings.look.saturation, settings.strength);
+        }
+        return samples;
     }
 
     private static int[][] makeCurves(Settings settings) {

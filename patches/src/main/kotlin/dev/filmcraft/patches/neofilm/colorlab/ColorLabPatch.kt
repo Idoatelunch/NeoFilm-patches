@@ -1,12 +1,9 @@
 package dev.filmcraft.patches.neofilm.colorlab
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
-import dev.filmcraft.patches.neofilm.export.SetSelectedFilmIdFingerprint
 import dev.filmcraft.patches.neofilm.settings.filmcraftSettingsPatch
-import dev.filmcraft.patches.neofilm.shared.renderEffectsPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigString
@@ -15,11 +12,11 @@ import dev.filmcraft.patches.shared.Constants
 @Suppress("unused")
 val colorLabPatch = patch(
     name = "FilmCraft Color Lab",
-    description = "Adds original film looks, color controls, and three saved recipes in FilmCraft Settings.",
+    description = "Adds five original film stocks to Camera and Darkroom, with Color Lab controls and three recipe slots in FilmCraft Settings.",
     default = false,
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(filmcraftSettingsPatch, renderEffectsPatch)
+    dependsOn(filmcraftSettingsPatch)
 
     val looks = mapOf(
         "Off" to "OFF",
@@ -44,10 +41,7 @@ val colorLabPatch = patch(
     )
 
     execute {
-        SetSelectedFilmIdFingerprint.method.addInstructions(
-            0,
-            "invoke-static/range { p1 .. p1 }, Ldev/filmcraft/extension/neofilm/NeoFilmPrefs;->onNativeFilmSelected(Ljava/lang/String;)V"
-        )
+        installNativeColorLab()
         setFilmCraftConfigBoolean("isColorLabPatchInstalled", true)
         setFilmCraftConfigString("defaultColorLabLook", look ?: "OFF")
         setFilmCraftConfigInt("defaultColorLabStrength", strength ?: 75)

@@ -834,7 +834,13 @@ public final class FilmCraftSettingsDialog {
     private static void populateColorLabCard(Context ctx, float d, LinearLayout card) {
         card.removeAllViews();
         addToggleRow(ctx, d, card, "Enable Color Lab", "Apply the active film look on the next render",
-            NeoFilmPrefs.isColorLabEnabled(), enabled -> NeoFilmPrefs.setColorLabEnabled(ctx, enabled));
+            NeoFilmPrefs.isColorLabEnabled(), enabled -> {
+                NeoFilmPrefs.setColorLabEnabled(ctx, enabled);
+                ColorLabSelection.applySettings();
+            });
+        addToggleRow(ctx, d, card, "Show FilmCraft filters in native film selectors",
+            "List FilmCraft looks in Camera and Darkroom", NeoFilmPrefs.isColorLabVisible(),
+            visible -> NeoFilmPrefs.setColorLabVisible(ctx, visible));
         ColorLab.Settings settings = NeoFilmPrefs.getColorLab();
         Button lookButton = createActionButton(ctx, d, "Film look · " + settings.look.label,
             COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
@@ -849,6 +855,7 @@ public final class FilmCraftSettingsDialog {
                 .setSingleChoiceItems(labels, current.look.ordinal(), (dialog, index) -> {
                     NeoFilmPrefs.updateColorLab(ctx, latest -> new ColorLab.Settings(
                         looks[index], latest.strength, latest.warmth, latest.fade));
+                    ColorLabSelection.applySettings();
                     lookButton.setText("Film look · " + looks[index].label);
                     dialog.dismiss();
                 })
@@ -858,14 +865,20 @@ public final class FilmCraftSettingsDialog {
         card.addView(lookButton);
 
         addSliderRow(ctx, d, card, "Strength", "Blend the selected look with the original colors",
-            0, 100, settings.strength, "%", value -> NeoFilmPrefs.updateColorLab(ctx,
-                current -> new ColorLab.Settings(current.look, value, current.warmth, current.fade)));
+            0, 100, settings.strength, "%", value -> {
+                NeoFilmPrefs.updateColorLab(ctx, current -> new ColorLab.Settings(current.look, value, current.warmth, current.fade));
+                ColorLabSelection.scheduleRefresh();
+            });
         addSliderRow(ctx, d, card, "Warmth", "Shift midtones from cool to warm",
-            -100, 100, settings.warmth, "", value -> NeoFilmPrefs.updateColorLab(ctx,
-                current -> new ColorLab.Settings(current.look, current.strength, value, current.fade)));
+            -100, 100, settings.warmth, "", value -> {
+                NeoFilmPrefs.updateColorLab(ctx, current -> new ColorLab.Settings(current.look, current.strength, value, current.fade));
+                ColorLabSelection.scheduleRefresh();
+            });
         addSliderRow(ctx, d, card, "Fade", "Lift blacks and deepen the matte finish",
-            0, 100, settings.fade, "%", value -> NeoFilmPrefs.updateColorLab(ctx,
-                current -> new ColorLab.Settings(current.look, current.strength, current.warmth, value)));
+            0, 100, settings.fade, "%", value -> {
+                NeoFilmPrefs.updateColorLab(ctx, current -> new ColorLab.Settings(current.look, current.strength, current.warmth, value));
+                ColorLabSelection.scheduleRefresh();
+            });
         Button save = createActionButton(ctx, d, "Save recipe", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
         save.setOnClickListener(view -> showColorLabRecipes(ctx, true, null));
         card.addView(save);
@@ -881,6 +894,7 @@ public final class FilmCraftSettingsDialog {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Reset", (dialog, which) -> {
                 NeoFilmPrefs.resetColorLab(ctx);
+                ColorLabSelection.applySettings();
                 populateColorLabCard(ctx, d, card);
             }).show());
         card.addView(reset);
@@ -935,6 +949,7 @@ public final class FilmCraftSettingsDialog {
                     }
                 } else {
                     NeoFilmPrefs.setColorLab(ctx, recipes[slot]);
+                    ColorLabSelection.applySettings();
                     onLoaded.run();
                 }
             })

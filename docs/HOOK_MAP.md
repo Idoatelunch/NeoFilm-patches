@@ -57,7 +57,7 @@
 - `Custom export filenames` (`export/`): Hooks gallery saver (`pa/a.u`), RAW DNG (`CameraManagerImpl$saveDngToMediaStore$2`), `CameraManagerImpl.takePhoto`, and Collage saver (`b1/j`) for live template, `getExportAlbum()`, and `getJpegQuality()`.
 - `Remember camera preferences` (`preferences/`): Hooks camera UI state (`s9/n1`) and `SettingsRepositoryImpl$resetAllSettings$2` via `CameraPrefsHook`.
 - `Camera hardware info` (`camerainfo/`): Hooks Settings → About → VERSION (`y9/h0.invoke`) with `CameraInfoDialog.formatVersionSubtitle` and `ba.h` sentinel `99`.
-- `Analog imperfections` (`analog/`) and `FilmCraft Color Lab` (`colorlab/`) share `shared/RenderEffectsPatch.kt`. It injects one `RenderEffectsHook.apply` call into each of the three pre-border merge points in `FilmToneEngine$applyFilmFilter$2`. The extension runs Color Lab first and Analog imperfections second according to the installed-patch flags.
+- Analog imperfections uses one pre-border hook per render branch. Color Lab registers native stock LUTs earlier in the pipeline.
 
 ---
 
@@ -71,6 +71,13 @@
 
 ### Color Lab native selector investigation (1.6.5)
 
-The existing export fingerprint identifies `SettingsRepositoryImpl.setSelectedFilmId(String, Continuation)`. Color Lab observes this setter directly to clear an active grade when NeoFilm records a film selection. Selector coverage and callback timing require validation on the stock APK.
+Antigravity mapped these targets from stock NeoFilm 1.6.5. The patch uses the named film models and resolves obfuscated methods structurally. Applying the patch and auditing its output on that APK are separate pending checks.
 
-The Free-only fingerprints identify list filtering in `FilmMood.Companion`. They do not describe construction of a new category or stock, the two pickers’ selection callbacks, or the lookup used by camera and Darkroom when restoring a stock ID. The existing render hook runs after the stock processing stage. At that point the source colors, before the stock curve and LUT, cannot be recovered reliably. Native integration needs the stock catalog and mood definitions, the two picker call sites, the identity recipe or neutral render input, and the thumbnail and live-preview render paths from the authorized 1.6.5 build. Until those are identified the selectable looks in FilmCraft Settings use the existing post-processing path.
+| Target | Integration |
+|---|---|
+| `FilmPresets.getALL_PRESETS`, `getALL_PRESETS_WITH_ORIGINAL`, `findPresetByIdOrName` | Five independently constructed, free stocks with stable IDs, identity matrices and Original’s default recipe. Lookup handles saved stock IDs and display names. |
+| `FilmMood.$values`, `<clinit>`, companion mood lookup and picker lists | Append FILMCRAFT after the seven existing enum ordinals. Both enum metadata and the native switch table use the extended array. Original tabs and user recipes retain their positions. |
+| Shared chip’s `getLabelRes` call | Resolve the new zero sentinel to FilmCraft before Compose calls Android resource lookup. Official chips retain their localized strings. |
+| Camera and Darkroom view models | Record selected stocks at each native selection entry. Darkroom null means Original. Settings call the live models through weak references. Validate navigation lifetime, restoration and background selection on device. |
+| `Lut3DCatalog.lutFileName` and `Lut3DManager.putPreparsedLutData` | Supply an original 17³ cube with red changing fastest, RGBA float data for CPU, and RGBA half-float data for GPU. Settings changes produce a new filename and retire the previous registration for that look. |
+| Native canister and render paths | Use NeoFilm’s shared film card and shared native LUT rendering. Analog retains its separate pre-border effect. |
