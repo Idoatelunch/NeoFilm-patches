@@ -13,7 +13,7 @@ import java.util.List;
  */
 @SuppressWarnings("unused")
 public final class FilmCraftConfig {
-    public static final String FILMCRAFT_VERSION = "1.2.0";
+    public static final String FILMCRAFT_VERSION = "1.3.0";
     public static final String COMPATIBLE_NEOFILM_VERSION = "1.6.5";
 
     private FilmCraftConfig() {

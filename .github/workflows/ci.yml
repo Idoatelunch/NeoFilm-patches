@@ -32,6 +32,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Test photography settings and rendering
+        run: |
+          scripts/test-color-lab.sh
+          scripts/test-analog.sh
+
       - name: Build patches & run AnimalSniffer API 26 check
         env:
           GITHUB_ACTOR: ${{ github.actor }}

@@ -2,6 +2,11 @@
 
 All notable changes to **FilmCraft Custom Patches for NeoFilm** are documented in this file.
 
+## [1.3.0] (In development)
+
+- Added three Analog aging profiles and four effect levels. Existing saved Analog overrides migrate to Subtle.
+- Added installed-version reporting and distribution links in FilmCraft Settings, plus a review workflow for new NeoFilm listings.
+
 ## [1.2.0] (Unreleased)
 
 ### Added
