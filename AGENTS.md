@@ -56,18 +56,17 @@
 
 ## 4. Hard Safety & Engineering Rules
 
-1. **Never bypass paywalls, unlock `NeoFilm Pro` / VIP features for free, alter RevenueCat/Play Billing entitlements, or modify Google Play PairIP (`com.pairip.*`).** Free-only mode must only declutter unavailable Pro UI while passively observing read-only `isProUser` status.
-2. **Keep third-party patches strictly separate.** Do not copy or bundle Doom's or any other third-party patches into FilmCraft.
-3. **Never hardcode obfuscated R8 names** (`y9/i0`, `ca/g0`, `b7/s6`, `pa/a`, `ba/h`, etc.) in Kotlin patches — resolve dynamically via Morphe `Fingerprint` filters and instruction/field introspection.
-4. **Never use `floatOption`** or option keys containing Morphe Desktop's `FILE`/`FOLDER` heuristics (`file`, `path`, `folder`, `icon`, `image`, `logo`, `banner`, `png`, `jpg`) unless an actual file/folder picker is intended. Use `intOption` percentages instead.
-5. **Bytecode Safety Rules (Lessons Learned from v1.1.0):**
+1. **third-party patches.** Third-party open-source patches may be incorporated into FilmCraft following license compliance, attribution, dependency review, and compatibility testing.
+2. **Never hardcode obfuscated R8 names** (`y9/i0`, `ca/g0`, `b7/s6`, `pa/a`, `ba/h`, etc.) in Kotlin patches — resolve dynamically via Morphe `Fingerprint` filters and instruction/field introspection.
+3. **Never use `floatOption`** or option keys containing Morphe Desktop's `FILE`/`FOLDER` heuristics (`file`, `path`, `folder`, `icon`, `image`, `logo`, `banner`, `png`, `jpg`) unless an actual file/folder picker is intended. Use `intOption` percentages instead.
+4. **Bytecode Safety Rules (Lessons Learned from v1.1.0):**
    - Never search backward for `SGET_OBJECT` to find a method's return inside a `packed-switch` lambda — always target the case's own `RETURN_OBJECT` (or verify `SGET_OBJECT` directly precedes `RETURN_OBJECT`) to avoid ART `VerifyError`.
    - When skipping a Compose block that spills/restores high registers (`>= 40`), track `readBeforeWrite` so you never overwrite a register that already held its value prior to the skipped block (e.g., `u9/u` `v41`).
    - Use `addInstructionsAtControlFlowLabel` whenever injecting at a branch merge point (e.g., `UserSubscriptionRepositoryImpl` `Boolean.valueOf(Z)` or `y9/i0` `:goto_10`).
    - Morphe Patcher 2.5 `execute { ... }` uses top-level `mutableClassDefBy(...)`, not `BytecodePatchContext` receiver functions.
-6. **Runtime Settings Architecture:**
+5. **Runtime Settings Architecture:**
    - Morphe patch-time options bake into `FilmCraftConfig.default*()`, and each applied patch overrides `FilmCraftConfig.is*PatchInstalled() = true`.
    - `NeoFilmPrefs` (`filmcraft_neofilm_prefs`) reads persisted user keys first and falls back to `FilmCraftConfig` defaults so user edits persist across restarts and are never overwritten on launch.
    - `FilmCraftSettingsDialog` automatically hides sections whose `is*PatchInstalled()` is `false`.
    - `settingsActionDispatcherPatch` centralizes `ba.h` sentinel routing (`98` = FilmCraft Settings, `99` = Camera Hardware Info).
-7. **Honest Verification Reporting:** Always distinguish **Gradle/compile checks (Cloud)**, **APK/JADX static verification (Mac)**, and **physical Samsung Galaxy A35 5G (Android 17 / One UI 9) runtime testing**.
+6. **Honest Verification Reporting:** Always distinguish **Gradle/compile checks (Cloud)**, **APK/JADX static verification (Mac)**, and **physical Samsung Galaxy A35 5G (Android 17 / One UI 9) runtime testing**.
