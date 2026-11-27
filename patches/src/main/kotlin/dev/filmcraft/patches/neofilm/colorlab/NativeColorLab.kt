@@ -184,7 +184,9 @@ private fun installMood() {
     val id = chip.getInstruction<OneRegisterInstruction>(labelCall + 1).registerA
     val resolve = chip.getInstruction<ReferenceInstruction>(labelCall + 2).reference as MethodReference
     val text = chip.getInstruction<OneRegisterInstruction>(labelCall + 3).registerA
-    if (resolve.returnType != STRING || resolve.parameterTypes.firstOrNull() != "I" ||
+    if (resolve.returnType != STRING || resolve.parameterTypes.size != 2 || resolve.parameterTypes[0] != "I" ||
+        chip.getInstruction(labelCall + 1).opcode != Opcode.MOVE_RESULT ||
+        chip.getInstruction(labelCall + 2).opcode !in setOf(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE) ||
         chip.getInstruction(labelCall + 3).opcode != Opcode.MOVE_RESULT_OBJECT) {
         throw PatchException("Unexpected film mood label lookup")
     }

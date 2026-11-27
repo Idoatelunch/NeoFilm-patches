@@ -13,9 +13,13 @@ FilmCraft is an independent customization project unaffiliated with ZERO dev (Ne
 - **Format:** Split APK bundle (`.xapk` with `arm64-v8a` + `xxhdpi`), automatically merged by Morphe Manager & Morphe Desktop.
 - **Original Play Signing Certificate SHA-256:** `e7d22f43386f60054eb26320bd1a579a5a27c4403badca2c9e9f5b096490127f`
 - **Latest delivered FilmCraft version** `v1.1.0`
-- **Development version** `v1.2.0` (unreleased)
+- **Development version** `v1.3.0` (unreleased)
 
 ---
+
+## v1.3.0 beta preparation
+
+Native Color Lab remains available in Camera and Darkroom. Analog imperfections adds Subtle, Authentic and Expired film profiles, plus independent effect levels. Start with Authentic at 50% master intensity. Open **Settings → FilmCraft → Updates & Compatibility** to check the installed and supported versions. [Compatibility review](docs/COMPATIBILITY.md) · [Synthetic Analog comparison](docs/images/analog-profiles.png)
 
 ## Included Patches (`v1.1.0`)
 
@@ -66,16 +70,16 @@ source ~/Developer/tools/env.sh
 ```
 
 Compiled patch bundle output:
-`patches/build/libs/patches-1.2.0.mpp`
+`patches/build/libs/patches-1.3.0.mpp`
 
 Verify patches and patch an unmodified NeoFilm `1.6.5` `.xapk`:
 
 ```bash
-morphe list-patches --patches patches/build/libs/patches-1.2.0.mpp -d -p -v -o -i
+morphe list-patches --patches patches/build/libs/patches-1.3.0.mpp -d -p -v -o -i
 morphe patch \
-  --patches patches/build/libs/patches-1.2.0.mpp \
+  --patches patches/build/libs/patches-1.3.0.mpp \
   --validate \
-  --out work/test-v12/neofilm-1.6.5-v1.2.0-patched-test.apk \
+  --out work/test-v12/neofilm-1.6.5-v1.3.0-patched-test.apk \
   work/apk/NeoFilm_-_Vintage_Film_Camera_1.6.5_APKPure.xapk
 ```
 

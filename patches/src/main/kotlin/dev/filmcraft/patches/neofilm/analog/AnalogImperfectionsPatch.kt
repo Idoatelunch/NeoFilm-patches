@@ -20,10 +20,11 @@ val analogImperfectionsPatch = patch(
 
     val intensity by intOption(
         key = "intensity",
-        default = 35,
+        default = 50,
         values = mapOf(
             "Subtle (20%)" to 20,
-            "Classic 35mm — Default (35%)" to 35,
+            "Classic 35mm (35%)" to 35,
+            "Recommended (50%)" to 50,
             "Vintage Roll (55%)" to 55,
             "Heavily Aged (80%)" to 80
         ),
@@ -70,7 +71,7 @@ val analogImperfectionsPatch = patch(
     execute {
         setFilmCraftConfigBoolean("isAnalogPatchInstalled", true)
         setFilmCraftConfigBoolean("defaultAnalogEnabled", true)
-        setFilmCraftConfigInt("defaultAnalogIntensity", (intensity ?: 35).coerceIn(0, 100))
+        setFilmCraftConfigInt("defaultAnalogIntensity", (intensity ?: 50).coerceIn(0, 100))
         setFilmCraftConfigBoolean("defaultAnalogColorDrift", enableColorDrift != false)
         setFilmCraftConfigBoolean("defaultAnalogOrganicDust", enableOrganicDust != false)
         setFilmCraftConfigBoolean("defaultAnalogEdgePatina", enableEdgePatina != false)

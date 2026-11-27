@@ -63,6 +63,39 @@ public final class NeoFilmPrefs {
     private static final String KEY_COLOR_LAB = "fc_color_lab_settings";
     private static final String KEY_COLOR_LAB_RECIPE_PREFIX = "fc_color_lab_recipe_";
 
+    enum AgingProfile {
+        SUBTLE("Subtle", 1f), AUTHENTIC("Authentic", 2.4f), EXPIRED("Expired film", 4.5f);
+        final String label;
+        final float gain;
+        AgingProfile(String label, float gain) { this.label = label; this.gain = gain; }
+    }
+
+    enum AgingEffect {
+        DRIFT("Color drift"), DUST("Organic dust"), PATINA("Edge patina"), VIGNETTE("Optical vignette");
+        final String label;
+        final String key;
+        volatile int level = 100;
+        AgingEffect(String label) {
+            this.label = label;
+            key = "analog_level_" + name();
+        }
+
+        void set(Context ctx, int value) {
+            level = clamp(value, 0, 100);
+            get(ctx).edit().putInt(key, level).apply();
+        }
+
+        float strength(float master) { return master * profile.gain * (level / 100f); }
+    }
+
+    private static final String PROFILE_KEY = "analog_aging_profile";
+    static volatile AgingProfile profile = AgingProfile.AUTHENTIC;
+
+    static void setProfile(Context ctx, AgingProfile value) {
+        profile = value;
+        get(ctx).edit().putString(PROFILE_KEY, value.name()).apply();
+    }
+
     private static final String[] ALL_SETTING_KEYS = new String[] {
         KEY_COLOR_LAB_VISIBLE,
         KEY_COLOR_LAB_ENABLED,
@@ -112,7 +145,7 @@ public final class NeoFilmPrefs {
     private static volatile boolean cRememberFlash = true;
 
     private static volatile boolean cAnalogEnabled = true;
-    private static volatile int cAnalogIntensity = 35;
+    private static volatile int cAnalogIntensity = FilmCraftConfig.RECOMMENDED_ANALOG_INTENSITY;
     private static volatile boolean cAnalogColorDrift = true;
     private static volatile boolean cAnalogOrganicDust = true;
     private static volatile boolean cAnalogEdgePatina = true;
@@ -185,6 +218,26 @@ public final class NeoFilmPrefs {
         cRememberFlash = readBoolean(prefs, KEY_REMEMBER_FLASH, FilmCraftConfig.defaultRememberFlash());
 
         cAnalogEnabled = readBoolean(prefs, KEY_ANALOG_ENABLED, FilmCraftConfig.defaultAnalogEnabled());
+        if (prefs != null) {
+            boolean legacy = prefs.contains(KEY_ANALOG_COLOR_DRIFT) ||
+                prefs.contains(KEY_ANALOG_EDGE_PATINA) ||
+                prefs.contains(KEY_ANALOG_ENABLED) ||
+                prefs.contains(KEY_ANALOG_INTENSITY) ||
+                prefs.contains(KEY_ANALOG_OPTICAL_VIGNETTE) ||
+                prefs.contains(KEY_ANALOG_ORGANIC_DUST) ||
+                prefs.contains(KEY_ANALOG_RANDOMIZE);
+            String saved = readString(prefs, PROFILE_KEY, null);
+            if (saved == null) {
+                profile = legacy ? AgingProfile.SUBTLE : AgingProfile.AUTHENTIC;
+                prefs.edit().putString(PROFILE_KEY, profile.name()).apply();
+            } else {
+                try { profile = AgingProfile.valueOf(saved); }
+                catch (IllegalArgumentException invalid) { profile = AgingProfile.AUTHENTIC; }
+            }
+            for (AgingEffect effect : AgingEffect.values()) {
+                effect.level = clamp(readInt(prefs, effect.key, 100), 0, 100);
+            }
+        }
         cAnalogIntensity = clamp(readInt(prefs, KEY_ANALOG_INTENSITY, FilmCraftConfig.defaultAnalogIntensity()), 0, 100);
         cAnalogColorDrift = readBoolean(prefs, KEY_ANALOG_COLOR_DRIFT, FilmCraftConfig.defaultAnalogColorDrift());
         cAnalogOrganicDust = readBoolean(prefs, KEY_ANALOG_ORGANIC_DUST, FilmCraftConfig.defaultAnalogOrganicDust());
@@ -721,9 +774,12 @@ public final class NeoFilmPrefs {
         SharedPreferences prefs = get(context);
         if (prefs != null) {
             SharedPreferences.Editor editor = prefs.edit();
+            editor.putString(PROFILE_KEY, AgingProfile.AUTHENTIC.name());
+            for (AgingEffect effect : AgingEffect.values()) editor.remove(effect.key);
             for (String key : ALL_SETTING_KEYS) {
                 editor.remove(key);
             }
+            editor.putInt(KEY_ANALOG_INTENSITY, FilmCraftConfig.RECOMMENDED_ANALOG_INTENSITY);
             editor.apply();
         }
         cacheLoaded = false;

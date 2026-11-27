@@ -78,3 +78,13 @@ The host fixtures exercise category registration, all five stock IDs, stable lis
 4. Alternate selection from Settings, Camera and Darkroom. Check highlights, Off, hiding stocks, disabling the master, back navigation, cold launch, restored editing sessions and returning from background. Save different strengths in slots 1 and 3, load slot 3, cancel an overwrite and perform a scoped reset. Confirm Android disk persistence after force-stop. Check that omitting Color Lab removes its settings.
 5. Capture a fixed chart and compare the API 33+ live preview, Darkroom preview, full-size export and CPU fallback at native LUT intensities 0, 100 and 150. On API 26–32, quantify the error from the fitted matrix. Confirm a control adjustment refreshes the viewfinder after returning from Settings and inspect native LUT cache eviction under memory pressure.
 6. Measure cold selection time, sustained preview frame times, peak heap and GPU memory while switching looks and scrubbing controls. Compare with the stock app and repeat with Analog enabled. Verify alpha, borders, grain and export output. The cloud tests do not measure device performance or on-APK behavior.
+
+## v1.3.0 Analog and compatibility
+
+Run `scripts/test-analog.sh` and `scripts/test-color-lab.sh` with JDK 21, then `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`. To regenerate the contact sheet, pass `docs/images/analog-profiles.png` to the Analog test. The host rasterizer exercises production Android draw commands using Java2D. Tests cover migrated legacy intensity, profile defaults, deterministic output, per-effect isolation and zero levels.
+
+On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authentic and Expired film at default and full master strength. Check borders, capture latency, full-size Darkroom previews, randomization and restart persistence. Verify all three update links and status rows. 1.6.6 and reminder classification await original APK analysis. [Review checklist](COMPATIBILITY.md)
+
+### Galaxy A35 5G result
+
+The user reported a physical-device pass for all FilmCraft v1.3.0 features exercised on their Samsung Galaxy A35 5G, including the enhanced Analog profiles. This result predates the 50% default change. Host checks cover the new default, reset and preservation of saved 35% and legacy 68% values. Other devices, unreported patch combinations, NeoFilm 1.6.6 and a physical check of the final default remain outside this result.
