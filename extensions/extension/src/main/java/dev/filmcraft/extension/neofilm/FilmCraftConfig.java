@@ -119,8 +119,10 @@ public final class FilmCraftConfig {
         return true;
     }
 
+    static final int RECOMMENDED_ANALOG_INTENSITY = 50;
+
     public static int defaultAnalogIntensity() {
-        return 35;
+        return RECOMMENDED_ANALOG_INTENSITY;
     }
 
     public static boolean defaultAnalogColorDrift() {

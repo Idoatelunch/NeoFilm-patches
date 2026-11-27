@@ -145,7 +145,7 @@ public final class NeoFilmPrefs {
     private static volatile boolean cRememberFlash = true;
 
     private static volatile boolean cAnalogEnabled = true;
-    private static volatile int cAnalogIntensity = 35;
+    private static volatile int cAnalogIntensity = FilmCraftConfig.RECOMMENDED_ANALOG_INTENSITY;
     private static volatile boolean cAnalogColorDrift = true;
     private static volatile boolean cAnalogOrganicDust = true;
     private static volatile boolean cAnalogEdgePatina = true;
@@ -774,11 +774,12 @@ public final class NeoFilmPrefs {
         SharedPreferences prefs = get(context);
         if (prefs != null) {
             SharedPreferences.Editor editor = prefs.edit();
-            editor.remove(PROFILE_KEY);
+            editor.putString(PROFILE_KEY, AgingProfile.AUTHENTIC.name());
             for (AgingEffect effect : AgingEffect.values()) editor.remove(effect.key);
             for (String key : ALL_SETTING_KEYS) {
                 editor.remove(key);
             }
+            editor.putInt(KEY_ANALOG_INTENSITY, FilmCraftConfig.RECOMMENDED_ANALOG_INTENSITY);
             editor.apply();
         }
         cacheLoaded = false;

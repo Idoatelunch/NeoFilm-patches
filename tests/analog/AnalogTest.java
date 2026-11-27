@@ -24,10 +24,16 @@ public class AnalogTest {
         return image;
     }
     public static void main(String[] args) throws Exception {
+        NeoFilmPrefs.reloadCache(new Context());
+        assert NeoFilmPrefs.getAnalogIntensity() == 50;
         NeoFilmPrefs.get(ctx).edit().putInt("fc_analog_intensity",68).apply();
         NeoFilmPrefs.reloadCache(ctx);
         assert NeoFilmPrefs.profile==NeoFilmPrefs.AgingProfile.SUBTLE && NeoFilmPrefs.getAnalogIntensity()==68;
+        NeoFilmPrefs.setAnalogIntensity(ctx, 35);
+        NeoFilmPrefs.reloadCache(ctx);
+        assert NeoFilmPrefs.getAnalogIntensity() == 35;
         NeoFilmPrefs.resetFilmCraftSettings(ctx);
+        assert NeoFilmPrefs.getAnalogIntensity() == 50;
         assert NeoFilmPrefs.profile==NeoFilmPrefs.AgingProfile.AUTHENTIC;
         NeoFilmPrefs.setAnalogEnabled(ctx,true);
         NeoFilmPrefs.setAnalogRandomizeEveryRender(ctx,false);
