@@ -166,6 +166,26 @@ In v1.1.0, changing everyday patch settings no longer requires repatching NeoFil
 
 ---
 
+## FilmCraft Color Lab
+
+Enable the optional **FilmCraft Color Lab** patch in Morphe. It includes the FilmCraft Settings entry. Open **NeoFilm → Settings → FilmCraft → COLOR LAB** and pick a look.
+
+| Look | Effect |
+|---|---|
+| Amber Dusk | Warm amber midtones with gentle contrast |
+| Rain Glass | Cool blues and stronger contrast |
+| Soft Jade | Soft contrast and green midtones |
+| Dune Print | Muted colors with a warm, soft finish |
+| Silver Salt | High-contrast monochrome at 100% strength and neutral warmth |
+
+In the draft native integration, open **NeoFilm → Camera → Select Film → FilmCraft**, or **NeoFilm → Darkroom → film picker → FilmCraft** (grid or strip). Pick a canister to select its look. The canister color shows the grade on a common gray sample. NeoFilm’s cards display a film code and color swatch. The photograph itself is previewed in Camera or Darkroom. Selecting an official stock returns that screen to its native rendering.
+
+Open **NeoFilm → Settings → FilmCraft → Color Lab** for the master switch, **Show FilmCraft filters in native film selectors**, **Film look**, **Strength**, **Warmth**, and **Fade**. Strength blends the grade from its neutral starting point, warmth changes the midtone color, and fade lifts blacks. NeoFilm’s **LUT intensity** control scales the selected stock’s LUT independently. API 26–32 Camera previews use NeoFilm’s fitted color matrix. API 33+ Camera previews use its Hald shader. Visual agreement and timing still need device testing.
+
+Hiding the stocks removes the category and its cards from the pickers. Disabling Color Lab also requests Original in an active Camera or Darkroom using a FilmCraft stock. **Reset Color Lab settings** restores visibility, the master switch and the patch-time look and strength, with neutral warmth and fade. It preserves all three recipe slots.
+
+Use **Save recipe** and **Load recipe** to store and recall up to three sets of Color Lab controls. Each saved slot shows its film look, strength, warmth, and fade. **Load recipe** lists occupied slots by their original numbers. **Save recipe** lists all three slots and asks before replacing a saved one. These slots are stored on the device. Reset FilmCraft Settings restores the current controls to patch-time defaults and keeps the saved recipes.
+
 ## PairIP Compatibility
 
 - The unreleased FilmCraft bundle automatically adds the NeoFilm `1.6.5` compatibility patch when you select a feature. Load just the FilmCraft `.mpp` for this workflow. [Installation guide](INSTALLATION.md#unreleased-one-bundle-workflow)

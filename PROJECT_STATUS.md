@@ -39,6 +39,11 @@
 
 ---
 
+## FilmCraft Color Lab (Unreleased)
+
+- PR #8 now targets both native film pickers, with a dedicated FilmCraft mood, five original stock cards and native LUT rendering. Settings and saved recipes use the same controls. [User guide](docs/USER_GUIDE.md#filmcraft-color-lab)
+- Antigravity confirmed the enum, resource lookup, neutral baseline and CPU/GPU cube layout in stock 1.6.5. The offline build, API 26 check, bundle inspection and repeatable host fixtures passed. Mac patch application, patched-APK audit, device synchronization, preview fidelity and performance remain pending. [Validation checklist](docs/TESTING.md#filmcraft-color-lab-unreleased)
+
 ## Future Roadmap Candidates
 
 - Optional **Free-only mode** toggle to hide the non-functional **Restore Purchases** row on re-signed non-root builds.
