@@ -11,6 +11,7 @@ import app.morphe.patcher.util.registersUsed
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.shared.Constants
 
 private const val FEEDBACK_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraFeedbackHook;"
@@ -22,7 +23,7 @@ val customizeCameraFeedbackPatch = patch(
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(neofilmExtensionPatch)
+    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
 
     val shutterVolumePercent by intOption(
         key = "shutterVolumePercent",

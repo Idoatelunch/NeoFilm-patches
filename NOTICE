@@ -19,3 +19,16 @@ provided that such references:
 - Are accurate, factual, and non-misleading;
 - Do not suggest authorship by the Morphe project; and
 - Appear only in a secondary or descriptive context, not as part of the product or project name.
+
+Doom's Morphe Patches attribution
+---------------------------------
+
+FilmCraft's NeoFilm PairIP compatibility patch adapts the standalone
+"Disable PairIP license check" patch from Doom's Morphe Patches (rushiranpise),
+licensed under GNU GPL version 3. The upstream NOTICE contains the naming
+restriction reproduced above. FilmCraft modified the patch on 2026-11-27 for
+NeoFilm 1.6.5 and Morphe Patcher 2.5.0.
+
+Source: https://github.com/rushiranpise/morphe-patches/blob/13b8a3d714ab048101da69a358f42ac7932c34e9/patches/src/main/kotlin/app/template/patches/shared/PairIp.kt
+Upstream license: https://github.com/rushiranpise/morphe-patches/blob/13b8a3d714ab048101da69a358f42ac7932c34e9/LICENSE
+Upstream notice: https://github.com/rushiranpise/morphe-patches/blob/13b8a3d714ab048101da69a358f42ac7932c34e9/NOTICE
