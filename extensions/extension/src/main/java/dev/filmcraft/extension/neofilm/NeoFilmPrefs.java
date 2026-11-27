@@ -547,6 +547,11 @@ public final class NeoFilmPrefs {
         return cColorLab;
     }
 
+    static synchronized void updateColorLab(Context context,
+            java.util.function.UnaryOperator<ColorLab.Settings> edit) {
+        setColorLab(context, edit.apply(getColorLab()));
+    }
+
     static synchronized void setColorLab(Context context, ColorLab.Settings settings) {
         SharedPreferences prefs = get(context);
         if (prefs != null) {

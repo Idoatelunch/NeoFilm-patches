@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
@@ -29,6 +30,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -845,8 +847,8 @@ public final class FilmCraftSettingsDialog {
             ColorLab.Settings current = NeoFilmPrefs.getColorLab();
             new AlertDialog.Builder(ctx).setTitle("Film look")
                 .setSingleChoiceItems(labels, current.look.ordinal(), (dialog, index) -> {
-                    NeoFilmPrefs.setColorLab(ctx, new ColorLab.Settings(
-                        looks[index], current.strength, current.warmth, current.fade));
+                    NeoFilmPrefs.updateColorLab(ctx, latest -> new ColorLab.Settings(
+                        looks[index], latest.strength, latest.warmth, latest.fade));
                     lookButton.setText("Film look · " + looks[index].label);
                     dialog.dismiss();
                 })
@@ -856,20 +858,14 @@ public final class FilmCraftSettingsDialog {
         card.addView(lookButton);
 
         addSliderRow(ctx, d, card, "Strength", "Blend the selected look with the original colors",
-            0, 100, settings.strength, "%", value -> {
-                ColorLab.Settings current = NeoFilmPrefs.getColorLab();
-                NeoFilmPrefs.setColorLab(ctx, new ColorLab.Settings(current.look, value, current.warmth, current.fade));
-            });
+            0, 100, settings.strength, "%", value -> NeoFilmPrefs.updateColorLab(ctx,
+                current -> new ColorLab.Settings(current.look, value, current.warmth, current.fade)));
         addSliderRow(ctx, d, card, "Warmth", "Shift midtones from cool to warm",
-            -100, 100, settings.warmth, "", value -> {
-                ColorLab.Settings current = NeoFilmPrefs.getColorLab();
-                NeoFilmPrefs.setColorLab(ctx, new ColorLab.Settings(current.look, current.strength, value, current.fade));
-            });
+            -100, 100, settings.warmth, "", value -> NeoFilmPrefs.updateColorLab(ctx,
+                current -> new ColorLab.Settings(current.look, current.strength, value, current.fade)));
         addSliderRow(ctx, d, card, "Fade", "Lift blacks and deepen the matte finish",
-            0, 100, settings.fade, "%", value -> {
-                ColorLab.Settings current = NeoFilmPrefs.getColorLab();
-                NeoFilmPrefs.setColorLab(ctx, new ColorLab.Settings(current.look, current.strength, current.warmth, value));
-            });
+            0, 100, settings.fade, "%", value -> NeoFilmPrefs.updateColorLab(ctx,
+                current -> new ColorLab.Settings(current.look, current.strength, current.warmth, value)));
         Button save = createActionButton(ctx, d, "Save recipe", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
         save.setOnClickListener(view -> showColorLabRecipes(ctx, true, null));
         card.addView(save);
@@ -892,13 +888,37 @@ public final class FilmCraftSettingsDialog {
 
     private static void showColorLabRecipes(Context ctx, boolean saving, Runnable onLoaded) {
         ColorLab.Settings[] recipes = new ColorLab.Settings[ColorLab.RECIPE_COUNT];
-        String[] labels = new String[recipes.length];
+        List<Integer> slots = new ArrayList<>();
         for (int i = 0; i < recipes.length; i++) {
             recipes[i] = NeoFilmPrefs.getColorLabRecipe(ctx, i);
-            labels[i] = "Recipe " + (i + 1) + " · " + (recipes[i] == null ? "Empty" : recipes[i].look.label);
+            if (saving || recipes[i] != null) slots.add(i);
         }
-        new AlertDialog.Builder(ctx).setTitle(saving ? "Save Color Lab recipe" : "Load Color Lab recipe")
-            .setItems(labels, (dialog, slot) -> {
+        if (slots.isEmpty()) {
+            Toast.makeText(ctx, "Save a recipe first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
+        ArrayAdapter<Integer> adapter = new ArrayAdapter<Integer>(builder.getContext(),
+                android.R.layout.simple_list_item_2, android.R.id.text1, slots) {
+            @Override
+            public View getView(int position, View recycled, ViewGroup parent) {
+                View row = super.getView(position, recycled, parent);
+                int slot = slots.get(position);
+                ColorLab.Settings recipe = recipes[slot];
+                TextView title = row.findViewById(android.R.id.text1);
+                TextView details = row.findViewById(android.R.id.text2);
+                title.setText("Recipe " + (slot + 1) + " · " + (recipe == null ? "Empty" : recipe.look.label));
+                details.setVisibility(recipe == null ? View.GONE : View.VISIBLE);
+                if (recipe != null) {
+                    details.setText("Strength " + recipe.strength + "% · Warmth " + recipe.warmth
+                        + " · Fade " + recipe.fade + "%");
+                }
+                return row;
+            }
+        };
+        builder.setTitle(saving ? "Save Color Lab recipe" : "Load Color Lab recipe")
+            .setAdapter(adapter, (dialog, position) -> {
+                int slot = slots.get(position);
                 if (saving) {
                     ColorLab.Settings current = NeoFilmPrefs.getColorLab();
                     Runnable saveRecipe = () -> {
@@ -913,11 +933,9 @@ public final class FilmCraftSettingsDialog {
                             .setPositiveButton("Replace", (confirm, which) -> saveRecipe.run())
                             .show();
                     }
-                } else if (recipes[slot] != null) {
+                } else {
                     NeoFilmPrefs.setColorLab(ctx, recipes[slot]);
                     onLoaded.run();
-                } else {
-                    Toast.makeText(ctx, "This recipe slot is empty", Toast.LENGTH_SHORT).show();
                 }
             })
             .setNegativeButton("Cancel", null)

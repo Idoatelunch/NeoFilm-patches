@@ -58,3 +58,10 @@ No Android emulator/AVD is installed on the Mac mini, and real hardware validati
 
 - The PR follow-up passed the offline build, API 26 and bundle inspection. With in-memory Android test doubles, all five looks produced distinct outputs. Preference reload restored the switch and controls, the selected-film callback cleared the grade, and scoped reset preserved all three saved recipes. A synthetic 4000 × 3000 sRGB render on the cloud JVM took 134 ms median over five warm runs with a 64,000-byte pixel tile. Device latency, frame rate, and actual selection callbacks in both pickers are unverified.
 - Native category registration, stock cards, thumbnails, neutral-baseline rendering, native intensity, two-way selection, and live viewfinder preview are still implementation work. [Native selector investigation](HOOK_MAP.md#color-lab-native-selector-investigation-165)
+
+
+### Repeatable host checks
+
+Run `scripts/test-color-lab.sh` with JDK 21 on Linux or macOS. The script compiles the extension’s Color Lab and preference code against in-memory bitmap and preference fixtures. It checks distinct grades, strength interpolation, alpha preservation, and matching pixel results for a color ramp across image sizes and tile boundaries. Preference checks cover saving, replacing and loading slots, cache reload, scoped reset, and a slider edit after the official-film callback. These checks passed in Codex Cloud.
+
+On device, save two recipes with the same look and different strengths in slots 1 and 3. Check the values in the picker, load slot 3 with slot 2 empty, and confirm the displayed controls and rendered result. Force-stop and reopen NeoFilm to verify Android disk persistence. Native selector and renderer integration awaits Antigravity’s analysis of the original APK.
