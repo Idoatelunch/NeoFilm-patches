@@ -58,11 +58,13 @@ public final class NeoFilmPrefs {
     private static final String KEY_FREE_REMOVE_PRO_BADGES = "fc_free_remove_pro_badges";
     private static final String KEY_FREE_COLLAPSE_SPACES = "fc_free_collapse_spaces";
 
+    private static final String KEY_COLOR_LAB_VISIBLE = "fc_color_lab_visible";
     private static final String KEY_COLOR_LAB_ENABLED = "fc_color_lab_enabled";
     private static final String KEY_COLOR_LAB = "fc_color_lab_settings";
     private static final String KEY_COLOR_LAB_RECIPE_PREFIX = "fc_color_lab_recipe_";
 
     private static final String[] ALL_SETTING_KEYS = new String[] {
+        KEY_COLOR_LAB_VISIBLE,
         KEY_COLOR_LAB_ENABLED,
         KEY_COLOR_LAB,
         KEY_SHUTTER_VOLUME,
@@ -116,6 +118,7 @@ public final class NeoFilmPrefs {
     private static volatile boolean cAnalogEdgePatina = true;
     private static volatile boolean cAnalogOpticalVignette = true;
     private static volatile boolean cAnalogRandomize = false;
+    private static volatile boolean cColorLabVisible = true;
     private static volatile boolean cColorLabEnabled = true;
     private static volatile ColorLab.Settings cColorLab;
 
@@ -189,6 +192,7 @@ public final class NeoFilmPrefs {
         cAnalogOpticalVignette = readBoolean(prefs, KEY_ANALOG_OPTICAL_VIGNETTE, FilmCraftConfig.defaultAnalogOpticalVignette());
         cAnalogRandomize = readBoolean(prefs, KEY_ANALOG_RANDOMIZE, FilmCraftConfig.defaultAnalogRandomize());
 
+        cColorLabVisible = readBoolean(prefs, KEY_COLOR_LAB_VISIBLE, true);
         cColorLabEnabled = readBoolean(prefs, KEY_COLOR_LAB_ENABLED, true);
         ColorLab.Settings savedColorLab = ColorLab.Settings.decode(readString(prefs, KEY_COLOR_LAB, null));
         cColorLab = savedColorLab != null ? savedColorLab : new ColorLab.Settings(
@@ -516,6 +520,21 @@ public final class NeoFilmPrefs {
     // Color Lab runtime settings and saved recipes
     // -------------------------------------------------------------------------
 
+    static boolean showColorLabStocks() {
+        return isColorLabEnabled() && cColorLabVisible;
+    }
+
+    static boolean isColorLabVisible() {
+        ensureLoaded();
+        return cColorLabVisible;
+    }
+
+    static synchronized void setColorLabVisible(Context context, boolean visible) {
+        SharedPreferences prefs = get(context);
+        if (prefs != null) prefs.edit().putBoolean(KEY_COLOR_LAB_VISIBLE, visible).apply();
+        cColorLabVisible = visible;
+    }
+
     static boolean isColorLabEnabled() {
         ensureLoaded();
         return cColorLabEnabled;
@@ -529,16 +548,17 @@ public final class NeoFilmPrefs {
 
     static synchronized void resetColorLab(Context context) {
         SharedPreferences prefs = get(context);
-        if (prefs != null) prefs.edit().remove(KEY_COLOR_LAB).remove(KEY_COLOR_LAB_ENABLED).apply();
+        if (prefs != null) prefs.edit().remove(KEY_COLOR_LAB).remove(KEY_COLOR_LAB_ENABLED).remove(KEY_COLOR_LAB_VISIBLE).apply();
         reloadCache(context);
     }
 
     public static synchronized void onNativeFilmSelected(String filmId) {
         if (filmId == null || filmId.isEmpty()) return;
         ColorLab.Settings current = getColorLab();
-        if (current.look != ColorLab.Look.OFF) {
+        ColorLab.Look selected = ColorLab.Look.fromStock(filmId);
+        if (current.look != selected) {
             setColorLab(appContext, new ColorLab.Settings(
-                ColorLab.Look.OFF, current.strength, current.warmth, current.fade));
+                selected, current.strength, current.warmth, current.fade));
         }
     }
 
