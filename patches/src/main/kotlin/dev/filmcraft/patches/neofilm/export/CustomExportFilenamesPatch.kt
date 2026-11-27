@@ -10,6 +10,7 @@ import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigString
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.shared.Constants
 
 private const val EXPORT_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/ExportFilenameHook;"
@@ -21,7 +22,7 @@ val customExportFilenamesPatch = patch(
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(neofilmExtensionPatch)
+    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
 
     val nameTemplate by stringOption(
         key = "nameTemplate",

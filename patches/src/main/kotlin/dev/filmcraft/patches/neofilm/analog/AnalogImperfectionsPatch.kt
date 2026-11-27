@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.patch
 import dev.filmcraft.patches.neofilm.shared.renderEffectsPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.shared.Constants
 
 @Suppress("unused")
@@ -15,7 +16,7 @@ val analogImperfectionsPatch = patch(
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(renderEffectsPatch)
+    dependsOn(pairIpCompatibilityPatch, renderEffectsPatch)
 
     val intensity by intOption(
         key = "intensity",

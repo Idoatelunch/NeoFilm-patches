@@ -1,6 +1,21 @@
-# Testing & Verification Report (v1.1.0)
+# Testing & Verification Report
 
-This report strictly separates **static, compilation, patching, and bytecode verification completed on Mac mini M1** from **physical on-device runtime testing pending on the Samsung Galaxy A35 5G (Android 17 / One UI 9)**.
+## FilmCraft v1.2.0 (Unreleased)
+
+| Verification | Status | Evidence |
+|---|---|---|
+| Codex Cloud build and API 26 check | **Passed** | `./gradlew buildAndroid checkAndroidApi --offline --no-daemon` rebuilt `patches-1.2.0.mpp` with the corrected `Source` manifest entry. The compiled patch DEX and embedded extension matched the pre-correction bundle byte for byte. |
+| Independent Mac mini bundle and code QA | **9 passed, 0 failed, 3 skipped** | Antigravity tested PR #7 at `213f8b6`. Passing coverage included local compilation, the Android API 26 check, `.mpp` integrity, a JADX audit of the compiled extension, feature and option parity, and a subscription-code audit. |
+| Earlier physical-device runtime | **Passed** | The project owner reported that all seven checks passed on a Samsung Galaxy A35 5G running Android 17 / One UI 9. The test covered the PR integration before the version bump. |
+| APK-level verification | **Outstanding** | Apply the v1.2.0 bundle to the authorized stock XAPK, then complete SDK, signature, manifest, and patched-APK JADX/Smali checks. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+| Functional PairIP review | **Outstanding** | Compare PairIP behavior with the working two-source setup and review retained VM callers on the patched NeoFilm APK. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+| Final v1.2.0 runtime testing | **Outstanding** | Run the final v1.2.0 build in Morphe Manager and on the Galaxy A35 5G. [Mac mini validation checklist](PAIRIP_VALIDATION.md) |
+
+Existing NeoFilm data and preferences survived uninstallation and reinstallation on the tested device. The mechanism is unverified, and the observation applies to this test run.
+
+## FilmCraft v1.1.0 (Delivered)
+
+The following sections record earlier testing of the delivered v1.1.0 bundle.
 
 ---
 
@@ -37,9 +52,9 @@ All tests below were executed against the verified unmodified Play-signed `NeoFi
 
 ---
 
-## 2. Pending Physical Device Runtime Verification (Galaxy A35 5G)
+## 2. Historical v1.1.0 Device Test Plan (Galaxy A35 5G)
 
-No Android emulator/AVD is installed on the Mac mini, and real hardware validation on the **Samsung Galaxy A35 5G (Android 17 / One UI 9)** — including compatibility alongside Doom's third-party Morphe patches — must be executed on-device using `delivery-v1.1.0/RUNTIME_TESTING_CHECKLIST.md`:
+The v1.1.0 device test plan in `delivery-v1.1.0/RUNTIME_TESTING_CHECKLIST.md` covered the following items.
 
 - App launch stability on Android 17 / One UI 9 (including alongside Doom's separate Morphe patches).
 - `NeoFilm → Settings → FILMCRAFT → ◈ FilmCraft` visual match (dark charcoal/amber theme), scrolling, sliders, switches, live filename preview, placeholder chips, album validation, haptic preview, and safe Reset FilmCraft Settings.
