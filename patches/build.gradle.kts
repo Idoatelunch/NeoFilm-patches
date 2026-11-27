@@ -16,7 +16,7 @@ patches {
     about {
         name = "FilmCraft Custom Patches"
         description = "Unofficial customization patches for NeoFilm — Vintage Film Camera (compatible with Morphe). Not affiliated with ZERO dev or Morphe."
-        source = "https://github.com/local/neofilm-patches"
+        source = "https://github.com/Idoatelunch/NeoFilm-patches"
         author = "Independent Contributor"
         contact = "na"
         website = "na"

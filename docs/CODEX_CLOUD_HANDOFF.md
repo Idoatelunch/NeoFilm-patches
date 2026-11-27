@@ -27,7 +27,7 @@ git push -u origin dev
 
 > **Safety Check (Already Configured):**
 > - `.gitignore` strictly ignores `work/`, `delivery/`, `delivery-*/`, `*.apk`, `*.xapk`, `*.mpp`, and keystores — zero proprietary APKs or binaries will ever be pushed.
-> - `gradle.properties` is now tracked **without secrets** (`version = 1.1.0`, `kotlin.code.style = official`) so Codex Cloud gets the exact build version automatically.
+> - `gradle.properties` is now tracked **without secrets** (`version = 1.2.0`, `kotlin.code.style = official`) so Codex Cloud gets the exact build version automatically.
 > - `.github/workflows/release.yml` and `open_pull_request.yml` are set to **manual (`workflow_dispatch`) only**, so pushing to `dev` will never trigger unwanted automated releases.
 > - `.github/workflows/ci.yml` automatically builds `patches-*.mpp` and runs `checkAndroidApi` on pushes and PRs.
 

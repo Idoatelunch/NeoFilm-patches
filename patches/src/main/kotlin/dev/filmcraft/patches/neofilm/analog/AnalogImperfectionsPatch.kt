@@ -15,6 +15,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
+import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
 import dev.filmcraft.patches.shared.Constants
 
 private const val ANALOG_ENGINE_CLASS = "Ldev/filmcraft/extension/neofilm/AnalogImperfectionsEngine;"
@@ -27,7 +28,7 @@ val analogImperfectionsPatch = patch(
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(neofilmExtensionPatch)
+    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
 
     val intensity by intOption(
         key = "intensity",

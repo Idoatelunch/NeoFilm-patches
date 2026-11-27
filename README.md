@@ -2,7 +2,7 @@
 
 Independent, unofficial collection of [Morphe](https://github.com/MorpheApp) customization patches for **NeoFilm — Vintage Film Camera** (`com.zerodev.neofilm`).
 
-> **Disclaimer:** This project is an independent open-source customization repository and is not affiliated with, endorsed by, or sponsored by ZERO dev (NeoFilm) or Morphe. All patches preserve paid-feature entitlements (`NeoFilm Pro`), Google Play Billing / RevenueCat verification, Google Play PairIP license checks, user privacy protections, and Android security controls.
+FilmCraft is an independent customization project unaffiliated with ZERO dev (NeoFilm) and Morphe. Its patches preserve NeoFilm Pro/VIP entitlements and Play Billing and RevenueCat verification.
 
 ---
 
@@ -12,7 +12,8 @@ Independent, unofficial collection of [Morphe](https://github.com/MorpheApp) cus
 - **Version:** `1.6.5` (`versionCode` `52`, `minSdk` `26`, `targetSdk` `36`)
 - **Format:** Split APK bundle (`.xapk` with `arm64-v8a` + `xxhdpi`), automatically merged by Morphe Manager & Morphe Desktop.
 - **Original Play Signing Certificate SHA-256:** `e7d22f43386f60054eb26320bd1a579a5a27c4403badca2c9e9f5b096490127f`
-- **Current FilmCraft Release:** `v1.1.0`
+- **Latest delivered FilmCraft version** `v1.1.0`
+- **Development version** `v1.2.0` (unreleased)
 
 ---
 
@@ -30,9 +31,9 @@ Independent, unofficial collection of [Morphe](https://github.com/MorpheApp) cus
 
 ---
 
-## Compatibility Note
+## Unreleased PairIP Compatibility
 
-- **Third-Party Morphe Bundles (e.g. Doom's Patches):** FilmCraft keeps third-party patches strictly separate and does not modify `com.pairip.*`, Play Billing, or manifest permissions. You can load `patches-1.1.0.mpp` alongside separate third-party bundles in Morphe Manager. See [docs/USER_GUIDE.md](docs/USER_GUIDE.md#compatibility-with-third-party-morphe-patches-eg-dooms-patches) for full details.
+The development bundle includes Doom's adapted `Disable PairIP license check` for authorized re-signed NeoFilm `1.6.5` builds. Selecting any FilmCraft feature adds it automatically from the same `.mpp`. The delivered v1.1.0 bundle predates the integration. [Installation guide](docs/INSTALLATION.md) · [Mac mini validation checklist](docs/PAIRIP_VALIDATION.md)
 
 ---
 
@@ -40,7 +41,7 @@ Independent, unofficial collection of [Morphe](https://github.com/MorpheApp) cus
 
 - `patches/src/main/kotlin/dev/filmcraft/patches/` — Morphe Patcher 2.5.0 bytecode patches & fingerprints.
   - `shared/Constants.kt` — Verified `COMPATIBILITY_NEOFILM` declaration.
-  - `neofilm/shared/` — Internal extension merger (`NeoFilmExtensionPatch.kt`), patch-time default config helpers (`FilmCraftConfigHelpers.kt`), and shared Settings action dispatcher (`SettingsActionDispatcherPatch.kt`).
+  - `neofilm/shared/` — PairIP compatibility, extension merger, patch-time configuration helpers, and shared Settings action dispatcher.
   - `neofilm/settings/` — `FilmCraft settings` patch.
   - `neofilm/freeonly/` — `Free-only mode` patch.
   - `neofilm/feedback/` — `Customize camera feedback` patch.
@@ -65,16 +66,16 @@ source ~/Developer/tools/env.sh
 ```
 
 Compiled patch bundle output:
-`patches/build/libs/patches-1.1.0.mpp`
+`patches/build/libs/patches-1.2.0.mpp`
 
 Verify patches and patch an unmodified NeoFilm `1.6.5` `.xapk`:
 
 ```bash
-morphe list-patches --patches patches/build/libs/patches-1.1.0.mpp -d -p -v -o -i
+morphe list-patches --patches patches/build/libs/patches-1.2.0.mpp -d -p -v -o -i
 morphe patch \
-  --patches patches/build/libs/patches-1.1.0.mpp \
+  --patches patches/build/libs/patches-1.2.0.mpp \
   --validate \
-  --out work/test-v11-final/neofilm-1.6.5-v1.1.0-patched-test.apk \
+  --out work/test-v12/neofilm-1.6.5-v1.2.0-patched-test.apk \
   work/apk/NeoFilm_-_Vintage_Film_Camera_1.6.5_APKPure.xapk
 ```
 
@@ -82,4 +83,4 @@ morphe patch \
 
 ## License & Attribution
 
-Licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Built using the official [Morphe Patches Template](https://github.com/MorpheApp/morphe-patches-template) and [Morphe Patcher](https://github.com/MorpheApp/morphe-patcher).
+Licensed under the **GNU General Public License v3.0**. Built using the official Morphe Patches Template and Morphe Patcher. The PairIP compatibility patch is adapted from Doom's Morphe Patches. [LICENSE](LICENSE) · [NOTICE and upstream source](NOTICE) · [Morphe Patches Template](https://github.com/MorpheApp/morphe-patches-template) · [Morphe Patcher](https://github.com/MorpheApp/morphe-patcher)
