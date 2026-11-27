@@ -47,6 +47,18 @@ public final class FilmCraftConfig {
         return false;
     }
 
+    public static boolean isColorLabPatchInstalled() {
+        return false;
+    }
+
+    public static String defaultColorLabLook() {
+        return "OFF";
+    }
+
+    public static int defaultColorLabStrength() {
+        return 75;
+    }
+
     public static boolean isFreeOnlyPatchInstalled() {
         return false;
     }
@@ -194,6 +206,9 @@ public final class FilmCraftConfig {
         }
         if (isAnalogPatchInstalled()) {
             names.add("Analog imperfections");
+        }
+        if (isColorLabPatchInstalled()) {
+            names.add("FilmCraft Color Lab");
         }
         if (isFreeOnlyPatchInstalled()) {
             names.add("Free-only mode");

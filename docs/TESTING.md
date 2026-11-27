@@ -61,3 +61,20 @@ The v1.1.0 device test plan in `delivery-v1.1.0/RUNTIME_TESTING_CHECKLIST.md` co
 - Persistence across force-close and app restarts without resetting user changes back to patch defaults.
 - Live runtime updates for Camera feedback, Photo export (Camera, Darkroom, Studio, Collage, RAW DNG), Camera preferences (zoom/flash across restarts & lens switches), Camera hardware diagnostics & Copy Report, and Analog imperfections (master switch + 0–100 intensity + individual toggles).
 - Free-only mode across Camera, Film Selector, Recipe Lab, Darkroom, Studio, and Settings (no empty spaces, no empty mood tabs, no dead buttons, **Restore Purchases** still visible & working, and clean restoration if toggled off).
+
+## FilmCraft Color Lab (Unreleased)
+
+### Cloud verification
+
+Run `scripts/test-color-lab.sh` with JDK 21, then `./gradlew buildAndroid checkAndroidApi --offline --no-daemon`. Both passed. The MPP was loaded with Morphe Patcher and its embedded extension inspected.
+
+The host fixtures exercise category registration, all five stock IDs, stable list membership, visibility, selecting in both directions, returning to Original, saved recipes and preference reload. A 25,600-color synthetic chart compared the 17³ LUT with the original direct grade at strength 85, warmth −20 and fade 10. Maximum channel differences on the 8-bit scale were 3 for Amber Dusk and 2 for each other look. The CPU lattice and native-order FP16 upload buffer agree within half-float rounding. The two persistent payloads total 117,912 bytes per generated cube before NeoFilm’s Hald bitmap, fitted matrix and GPU texture caches.
+
+### Mac mini and device checklist
+
+1. Apply Color Lab alone, Analog alone, both together, and both with Free-only to stock 1.6.5. Run Morphe validation, SDK and signature checks and compare permissions. Review patched classes in JADX and Smali for register errors and new decompiler warnings.
+2. Check that FILMCRAFT has ordinal 7, appears in `values()` and Kotlin entries, and gets a switch-table slot. Exercise both native chip branches. Check restored stock IDs, the Camera and nullable Darkroom callbacks, and all LUT lookups. With Color Lab alone there should be zero FilmCraft bitmap post-processing injections. With Analog installed expect one Analog hook per pre-border path.
+3. In Camera Select Film and both Darkroom layouts, check five cards under FilmCraft and All, including with Free-only enabled. Compare canister tints, look names and codes. Change to a strongly colored official stock, then the same FilmCraft look, and compare with starting from Original. Confirm the official stock resumes its own appearance when selected again.
+4. Alternate selection from Settings, Camera and Darkroom. Check highlights, Off, hiding stocks, disabling the master, back navigation, cold launch, restored editing sessions and returning from background. Save different strengths in slots 1 and 3, load slot 3, cancel an overwrite and perform a scoped reset. Confirm Android disk persistence after force-stop. Check that omitting Color Lab removes its settings.
+5. Capture a fixed chart and compare the API 33+ live preview, Darkroom preview, full-size export and CPU fallback at native LUT intensities 0, 100 and 150. On API 26–32, quantify the error from the fitted matrix. Confirm a control adjustment refreshes the viewfinder after returning from Settings and inspect native LUT cache eviction under memory pressure.
+6. Measure cold selection time, sustained preview frame times, peak heap and GPU memory while switching looks and scrubbing controls. Compare with the stock app and repeat with Analog enabled. Verify alpha, borders, grain and export output. The cloud tests do not measure device performance or on-APK behavior.

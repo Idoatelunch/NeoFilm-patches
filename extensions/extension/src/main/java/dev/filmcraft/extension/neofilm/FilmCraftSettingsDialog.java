@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
@@ -29,6 +30,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -229,6 +231,11 @@ public final class FilmCraftSettingsDialog {
         }
         if (FilmCraftConfig.isAnalogPatchInstalled()) {
             addSection(ctx, d, host, "ANALOG IMPERFECTIONS", "● IMMEDIATE", true, buildAnalogCard(ctx, d));
+        }
+        if (FilmCraftConfig.isColorLabPatchInstalled()) {
+            LinearLayout card = createCard(ctx, d);
+            populateColorLabCard(ctx, d, card);
+            addSection(ctx, d, host, "COLOR LAB", "NEXT RENDER", true, card);
         }
         if (FilmCraftConfig.isFreeOnlyPatchInstalled()) {
             addSection(ctx, d, host, "FREE-ONLY MODE", "↻ REOPEN / RESTART", false, buildFreeOnlyCard(ctx, d));
@@ -821,6 +828,136 @@ public final class FilmCraftSettingsDialog {
     }
 
     // -------------------------------------------------------------------------
+    // Color Lab
+    // -------------------------------------------------------------------------
+
+    private static void populateColorLabCard(Context ctx, float d, LinearLayout card) {
+        card.removeAllViews();
+        addToggleRow(ctx, d, card, "Enable Color Lab", "Apply the active film look on the next render",
+            NeoFilmPrefs.isColorLabEnabled(), enabled -> {
+                NeoFilmPrefs.setColorLabEnabled(ctx, enabled);
+                ColorLabSelection.applySettings();
+            });
+        addToggleRow(ctx, d, card, "Show FilmCraft filters in native film selectors",
+            "List FilmCraft looks in Camera and Darkroom", NeoFilmPrefs.isColorLabVisible(),
+            visible -> NeoFilmPrefs.setColorLabVisible(ctx, visible));
+        ColorLab.Settings settings = NeoFilmPrefs.getColorLab();
+        Button lookButton = createActionButton(ctx, d, "Film look · " + settings.look.label,
+            COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        lookButton.setOnClickListener(view -> {
+            ColorLab.Look[] looks = ColorLab.Look.values();
+            String[] labels = new String[looks.length];
+            for (int i = 0; i < looks.length; i++) {
+                labels[i] = looks[i].label;
+            }
+            ColorLab.Settings current = NeoFilmPrefs.getColorLab();
+            new AlertDialog.Builder(ctx).setTitle("Film look")
+                .setSingleChoiceItems(labels, current.look.ordinal(), (dialog, index) -> {
+                    NeoFilmPrefs.updateColorLab(ctx, latest -> new ColorLab.Settings(
+                        looks[index], latest.strength, latest.warmth, latest.fade));
+                    ColorLabSelection.applySettings();
+                    lookButton.setText("Film look · " + looks[index].label);
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        });
+        card.addView(lookButton);
+
+        addSliderRow(ctx, d, card, "Strength", "Blend the selected look with the original colors",
+            0, 100, settings.strength, "%", value -> {
+                NeoFilmPrefs.updateColorLab(ctx, current -> new ColorLab.Settings(current.look, value, current.warmth, current.fade));
+                ColorLabSelection.scheduleRefresh();
+            });
+        addSliderRow(ctx, d, card, "Warmth", "Shift midtones from cool to warm",
+            -100, 100, settings.warmth, "", value -> {
+                NeoFilmPrefs.updateColorLab(ctx, current -> new ColorLab.Settings(current.look, current.strength, value, current.fade));
+                ColorLabSelection.scheduleRefresh();
+            });
+        addSliderRow(ctx, d, card, "Fade", "Lift blacks and deepen the matte finish",
+            0, 100, settings.fade, "%", value -> {
+                NeoFilmPrefs.updateColorLab(ctx, current -> new ColorLab.Settings(current.look, current.strength, current.warmth, value));
+                ColorLabSelection.scheduleRefresh();
+            });
+        Button save = createActionButton(ctx, d, "Save recipe", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        save.setOnClickListener(view -> showColorLabRecipes(ctx, true, null));
+        card.addView(save);
+
+        Button load = createActionButton(ctx, d, "Load recipe", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        load.setOnClickListener(view -> showColorLabRecipes(ctx, false, () -> populateColorLabCard(ctx, d, card)));
+        card.addView(load);
+
+        Button reset = createActionButton(ctx, d, "Reset Color Lab settings", COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        reset.setOnClickListener(view -> new AlertDialog.Builder(ctx)
+            .setTitle("Reset Color Lab settings?")
+            .setMessage("Restore the master switch and active controls to their defaults. Saved recipes are kept.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Reset", (dialog, which) -> {
+                NeoFilmPrefs.resetColorLab(ctx);
+                ColorLabSelection.applySettings();
+                populateColorLabCard(ctx, d, card);
+            }).show());
+        card.addView(reset);
+    }
+
+    private static void showColorLabRecipes(Context ctx, boolean saving, Runnable onLoaded) {
+        ColorLab.Settings[] recipes = new ColorLab.Settings[ColorLab.RECIPE_COUNT];
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < recipes.length; i++) {
+            recipes[i] = NeoFilmPrefs.getColorLabRecipe(ctx, i);
+            if (saving || recipes[i] != null) slots.add(i);
+        }
+        if (slots.isEmpty()) {
+            Toast.makeText(ctx, "Save a recipe first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
+        ArrayAdapter<Integer> adapter = new ArrayAdapter<Integer>(builder.getContext(),
+                android.R.layout.simple_list_item_2, android.R.id.text1, slots) {
+            @Override
+            public View getView(int position, View recycled, ViewGroup parent) {
+                View row = super.getView(position, recycled, parent);
+                int slot = slots.get(position);
+                ColorLab.Settings recipe = recipes[slot];
+                TextView title = row.findViewById(android.R.id.text1);
+                TextView details = row.findViewById(android.R.id.text2);
+                title.setText("Recipe " + (slot + 1) + " · " + (recipe == null ? "Empty" : recipe.look.label));
+                details.setVisibility(recipe == null ? View.GONE : View.VISIBLE);
+                if (recipe != null) {
+                    details.setText("Strength " + recipe.strength + "% · Warmth " + recipe.warmth
+                        + " · Fade " + recipe.fade + "%");
+                }
+                return row;
+            }
+        };
+        builder.setTitle(saving ? "Save Color Lab recipe" : "Load Color Lab recipe")
+            .setAdapter(adapter, (dialog, position) -> {
+                int slot = slots.get(position);
+                if (saving) {
+                    ColorLab.Settings current = NeoFilmPrefs.getColorLab();
+                    Runnable saveRecipe = () -> {
+                        NeoFilmPrefs.saveColorLabRecipe(ctx, slot, current);
+                        Toast.makeText(ctx, "Saved recipe " + (slot + 1), Toast.LENGTH_SHORT).show();
+                    };
+                    if (recipes[slot] == null) {
+                        saveRecipe.run();
+                    } else {
+                        new AlertDialog.Builder(ctx).setTitle("Replace recipe " + (slot + 1) + "?")
+                            .setNegativeButton("Cancel", null)
+                            .setPositiveButton("Replace", (confirm, which) -> saveRecipe.run())
+                            .show();
+                    }
+                } else {
+                    NeoFilmPrefs.setColorLab(ctx, recipes[slot]);
+                    ColorLabSelection.applySettings();
+                    onLoaded.run();
+                }
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    // -------------------------------------------------------------------------
     // Category 6: Free-only mode
     // -------------------------------------------------------------------------
 
@@ -1071,7 +1208,7 @@ public final class FilmCraftSettingsDialog {
         TextView msg = new TextView(ctx);
         msg.setText(
             "All FilmCraft preferences will return to their Morphe patch-time defaults.\n\n" +
-            "Your NeoFilm photos, custom recipes, export counter, and NeoFilm app settings will NOT be erased."
+            "Your photos, saved NeoFilm and Color Lab recipes, export counter, and NeoFilm app settings are kept."
         );
         msg.setTextColor(COLOR_TEXT_SECONDARY);
         msg.setTextSize(12.5f);
