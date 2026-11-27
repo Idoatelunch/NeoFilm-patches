@@ -84,17 +84,21 @@ public final class AnalogImperfectionsEngine {
             Random rng = new Random(seed);
             Canvas canvas = new Canvas(bitmap);
 
-            if (isColorDriftEnabled()) {
-                applyEmulsionColorDrift(canvas, width, height, strength, rng);
+            float drift = NeoFilmPrefs.AgingEffect.DRIFT.strength(strength);
+            if (isColorDriftEnabled() && drift > 0f) {
+                applyEmulsionColorDrift(canvas, width, height, drift, rng);
             }
-            if (isOpticalVignetteEnabled()) {
-                applyVintageOpticalVignette(canvas, width, height, strength, rng);
+            float vignette = NeoFilmPrefs.AgingEffect.VIGNETTE.strength(strength);
+            if (isOpticalVignetteEnabled() && vignette > 0f) {
+                applyVintageOpticalVignette(canvas, width, height, vignette, rng);
             }
-            if (isEdgePatinaEnabled()) {
-                applyAgedEdgePatina(canvas, width, height, strength, rng);
+            float patina = NeoFilmPrefs.AgingEffect.PATINA.strength(strength);
+            if (isEdgePatinaEnabled() && patina > 0f) {
+                applyAgedEdgePatina(canvas, width, height, patina, rng);
             }
-            if (isOrganicDustEnabled()) {
-                applyOrganicDustAndFibers(canvas, width, height, strength, rng);
+            float dust = NeoFilmPrefs.AgingEffect.DUST.strength(strength);
+            if (isOrganicDustEnabled() && dust > 0f) {
+                applyOrganicDustAndFibers(canvas, width, height, dust, rng);
             }
         } catch (Exception ignored) {
             // Never allow an optional creative effect to break photo rendering or saving.
@@ -109,7 +113,7 @@ public final class AnalogImperfectionsEngine {
             base ^= (long) (width * 31 + height) * 1442695040888963407L;
         }
         base ^= ((long) grainSeed) * 2862933555777941757L;
-        if (isRandomizeEveryRender() || (timestamp == null && grainSeed == 0)) {
+        if (isRandomizeEveryRender()) {
             base ^= System.nanoTime();
         }
         // Final avalanche mix (SplitMix64)
@@ -139,7 +143,7 @@ public final class AnalogImperfectionsEngine {
         }
 
         float jitter = 0.65f + rng.nextFloat() * 0.7f;
-        int alpha = clampInt(Math.round(18f * strength * jitter), 3, 28);
+        int alpha = clampInt(Math.round(18f * strength * jitter), 3, strength <= 1f ? 28 : 118);
         Paint wash = new Paint(Paint.ANTI_ALIAS_FLAG);
         wash.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.OVERLAY));
         wash.setColor(Color.argb(alpha, r, g, b));
@@ -151,8 +155,8 @@ public final class AnalogImperfectionsEngine {
         float cy = h * (0.5f + (rng.nextFloat() - 0.5f) * 0.07f);
         float radius = (float) Math.hypot(w * 0.5f, h * 0.5f) * (1.06f + rng.nextFloat() * 0.12f);
 
-        int outerAlpha = clampInt(Math.round(92f * strength), 10, 115);
-        int midAlpha = clampInt(Math.round(28f * strength), 3, 40);
+        int outerAlpha = clampInt(Math.round(92f * strength), 10, strength <= 1f ? 115 : 205);
+        int midAlpha = clampInt(Math.round(28f * strength), 3, strength <= 1f ? 40 : 115);
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setShader(new RadialGradient(
@@ -172,8 +176,8 @@ public final class AnalogImperfectionsEngine {
     private static void applyAgedEdgePatina(Canvas canvas, float w, float h, float strength, Random rng) {
         int edge = rng.nextInt(4);
         float depth = (0.14f + rng.nextFloat() * 0.14f);
-        int peakAlpha = clampInt(Math.round((26f + rng.nextFloat() * 26f) * strength), 6, 68);
-        int midAlpha = clampInt(Math.round(peakAlpha * 0.42f), 2, 32);
+        int peakAlpha = clampInt(Math.round((26f + rng.nextFloat() * 26f) * strength), 6, strength <= 1f ? 68 : 190);
+        int midAlpha = clampInt(Math.round(peakAlpha * 0.42f), 2, strength <= 1f ? 32 : 90);
 
         int c0 = Color.argb(peakAlpha, 248, 152, 64);
         int c1 = Color.argb(midAlpha, 224, 92, 36);
@@ -209,7 +213,7 @@ public final class AnalogImperfectionsEngine {
     private static void applyOrganicDustAndFibers(Canvas canvas, float w, float h, float strength, Random rng) {
         float scale = Math.max(0.6f, Math.min(4.0f, Math.min(w, h) / 1000.0f));
 
-        int speckCount = clampInt(Math.round((10f + 26f * strength) * Math.min(scale, 2.2f)), 4, 64);
+        int speckCount = clampInt(Math.round((10f + 26f * strength) * Math.min(scale, 2.2f)), 4, strength <= 1f ? 64 : 150);
         Paint speckPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         speckPaint.setStyle(Paint.Style.FILL);
 
@@ -218,7 +222,7 @@ public final class AnalogImperfectionsEngine {
             float y = rng.nextFloat() * h;
             float r = (0.45f + rng.nextFloat() * 1.15f) * scale;
             boolean darkMote = rng.nextFloat() < 0.35f;
-            int alpha = clampInt(Math.round((32f + rng.nextInt(78)) * strength), 10, 125);
+            int alpha = clampInt(Math.round((32f + rng.nextInt(78)) * strength), 10, strength <= 1f ? 125 : 215);
             if (darkMote) {
                 speckPaint.setColor(Color.argb(alpha, 26, 22, 18));
             } else {
@@ -227,7 +231,7 @@ public final class AnalogImperfectionsEngine {
             canvas.drawCircle(x, y, r, speckPaint);
         }
 
-        int fiberCount = clampInt(Math.round(1.5f + 3.5f * strength), 1, 6);
+        int fiberCount = clampInt(Math.round(1.5f + 3.5f * strength), 1, strength <= 1f ? 6 : 13);
         Paint fiberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         fiberPaint.setStyle(Paint.Style.STROKE);
         fiberPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -244,7 +248,7 @@ public final class AnalogImperfectionsEngine {
             float cy = (y1 + y2) * 0.5f + (rng.nextFloat() - 0.5f) * len * 0.75f;
 
             fiberPaint.setStrokeWidth((0.55f + rng.nextFloat() * 0.4f) * scale);
-            int alpha = clampInt(Math.round((45f + rng.nextInt(65)) * strength), 14, 115);
+            int alpha = clampInt(Math.round((45f + rng.nextInt(65)) * strength), 14, strength <= 1f ? 115 : 190);
             fiberPaint.setColor(rng.nextFloat() < 0.25f
                 ? Color.argb(alpha, 30, 26, 22)
                 : Color.argb(alpha, 242, 238, 228));
@@ -259,7 +263,7 @@ public final class AnalogImperfectionsEngine {
             Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             linePaint.setStyle(Paint.Style.STROKE);
             linePaint.setStrokeWidth(0.55f * scale);
-            int alpha = clampInt(Math.round(34f * strength), 8, 42);
+            int alpha = clampInt(Math.round(34f * strength), 8, strength <= 1f ? 42 : 130);
             linePaint.setColor(Color.argb(alpha, 250, 246, 238));
             float xTop = (0.08f + rng.nextFloat() * 0.84f) * w;
             float xBot = xTop + (rng.nextFloat() - 0.5f) * 4.0f * scale;

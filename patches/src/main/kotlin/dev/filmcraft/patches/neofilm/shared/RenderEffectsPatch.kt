@@ -64,8 +64,8 @@ internal val renderEffectsPatch = patch {
                         throw PatchException("Unexpected instruction following applyDustAndScratches at index $i")
                     }
                     val fieldRef = (nextInsn as ReferenceInstruction).reference as? FieldReference
-                    if (fieldRef?.name != "\$recipe") {
-                        throw PatchException("Expected \$recipe read after applyDustAndScratches at index $i, found ${fieldRef?.name}")
+                    if (fieldRef?.type != "Lcom/zerodev/neofilm/data/film/CustomRecipe;" || fieldRef.definingClass != FILTER_COROUTINE_CLASS) {
+                        throw PatchException("Expected captured CustomRecipe read after applyDustAndScratches at index $i, found ${fieldRef?.name}")
                     }
                     branchSites += RenderBranchSite(
                         insertIndex = nextIdx,

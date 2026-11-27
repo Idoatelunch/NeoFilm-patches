@@ -2,11 +2,15 @@
 
 - **Last updated** 2026-11-27
 - **Integration branch** `dev`
-- **Development version** `1.2.0` (unreleased)
-- **Development bundle** `patches/build/libs/patches-1.2.0.mpp`
+- **Development version** `1.3.0` (unreleased)
+- **Development bundle** `patches/build/libs/patches-1.3.0.mpp`
 - **Latest delivered version** `1.1.0` in `delivery-v1.1.0/`
 
 ---
+
+## v1.3.0 beta preparation
+
+Based on cumulative dev at `d214dd2`, including both PR #7 and the native Color Lab from PR #8. Host tests and the clean offline build/API 26 check passed for the enhanced Analog renderer and settings. Device QA is pending. NeoFilm 1.6.6 and optional reminder suppression await the original APK and a verified decision point. [Compatibility investigation](docs/COMPATIBILITY.md)
 
 ## Summary of Completed Work
 

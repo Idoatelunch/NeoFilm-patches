@@ -240,6 +240,7 @@ public final class FilmCraftSettingsDialog {
         if (FilmCraftConfig.isFreeOnlyPatchInstalled()) {
             addSection(ctx, d, host, "FREE-ONLY MODE", "↻ REOPEN / RESTART", false, buildFreeOnlyCard(ctx, d));
         }
+        addSection(ctx, d, host, "UPDATES & COMPATIBILITY", null, true, buildCompatibilityCard(ctx, d));
         addSection(ctx, d, host, "ABOUT FILMCRAFT", null, true, buildAboutCard(ctx, d, onResetRebuild));
     }
 
@@ -734,6 +735,25 @@ public final class FilmCraftSettingsDialog {
 
         card.addView(makeHorizontalDivider(ctx, d, COLOR_DIVIDER));
         subContainer.setAlpha(masterOn ? 1.0f : 0.45f);
+        Button profile = createActionButton(ctx, d, "Profile · " + NeoFilmPrefs.profile.label,
+            COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        profile.setOnClickListener(v -> {
+            NeoFilmPrefs.AgingProfile[] profiles = NeoFilmPrefs.AgingProfile.values();
+            String[] labels = new String[profiles.length];
+            for (int i = 0; i < profiles.length; i++) labels[i] = profiles[i].label;
+            new AlertDialog.Builder(ctx).setTitle("Analog profile")
+                .setSingleChoiceItems(labels, NeoFilmPrefs.profile.ordinal(), (dialog, index) -> {
+                    NeoFilmPrefs.setProfile(ctx, profiles[index]);
+                    profile.setText("Profile · " + profiles[index].label);
+                    dialog.dismiss();
+                }).show();
+        });
+        subContainer.addView(profile);
+        for (NeoFilmPrefs.AgingEffect effect : NeoFilmPrefs.AgingEffect.values()) {
+            addSliderRow(ctx, d, subContainer, effect.label + " intensity", "Scale this effect within the profile",
+                0, 100, effect.level, "%", value -> effect.set(ctx, value));
+        }
+
 
         addSliderRow(
             ctx, d, subContainer,
@@ -1129,17 +1149,45 @@ public final class FilmCraftSettingsDialog {
     // Category 7: About FilmCraft
     // -------------------------------------------------------------------------
 
+    private static LinearLayout buildCompatibilityCard(Context ctx, float d) {
+        LinearLayout card = createCard(ctx, d);
+        String installed = "Unknown";
+        boolean supported = false;
+        try {
+            android.content.pm.PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            installed = info.versionName + " (build " + info.versionCode + ")";
+            supported = "com.zerodev.neofilm".equals(info.packageName)
+                && FilmCraftConfig.COMPATIBLE_NEOFILM_VERSION.equals(info.versionName) && info.versionCode == 52;
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {}
+        addKeyValueRow(ctx, d, card, "Installed NeoFilm", installed);
+        addKeyValueRow(ctx, d, card, "FilmCraft version", FilmCraftConfig.FILMCRAFT_VERSION);
+        addKeyValueRow(ctx, d, card, "Supported NeoFilm", FilmCraftConfig.COMPATIBLE_NEOFILM_VERSION + " (build 52)");
+        addKeyValueRow(ctx, d, card, "Compatibility", supported ? "Supported" : "Unverified");
+        String repo = "https://github.com/Idoatelunch/NeoFilm-patches";
+        addWebLink(ctx, d, card, "NeoFilm on Google Play", "https://play.google.com/store/apps/details?id=com.zerodev.neofilm");
+        addWebLink(ctx, d, card, "FilmCraft releases", repo + "/releases");
+        addWebLink(ctx, d, card, "Compatibility documentation", repo + "/blob/dev/docs/COMPATIBILITY.md");
+        return card;
+    }
+
+    private static void addWebLink(Context ctx, float d, LinearLayout card, String label, String url) {
+        Button button = createActionButton(ctx, d, label, COLOR_BG_PILL, COLOR_BORDER, COLOR_TEXT_PRIMARY);
+        button.setOnClickListener(v -> {
+            try {
+                ctx.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+            } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(ctx, "No app available to open this link", Toast.LENGTH_SHORT).show();
+            }
+        });
+        card.addView(button);
+    }
+
     private static LinearLayout buildAboutCard(
         final Context ctx,
         final float d,
         final Runnable onResetRebuild
     ) {
         LinearLayout card = createCard(ctx, d);
-
-        addKeyValueRow(ctx, d, card, "FilmCraft version", "v" + FilmCraftConfig.FILMCRAFT_VERSION);
-        card.addView(makeHorizontalDivider(ctx, d, COLOR_DIVIDER));
-        addKeyValueRow(ctx, d, card, "Compatible NeoFilm", "v" + FilmCraftConfig.COMPATIBLE_NEOFILM_VERSION + " (Build 52)");
-        card.addView(makeHorizontalDivider(ctx, d, COLOR_DIVIDER));
 
         LinearLayout patchesBlock = new LinearLayout(ctx);
         patchesBlock.setOrientation(LinearLayout.VERTICAL);

@@ -190,3 +190,13 @@ Use **Save recipe** and **Load recipe** to store and recall up to three sets of 
 
 - The unreleased FilmCraft bundle automatically adds the NeoFilm `1.6.5` compatibility patch when you select a feature. Load just the FilmCraft `.mpp` for this workflow. [Installation guide](INSTALLATION.md#unreleased-one-bundle-workflow)
 - The delivered v1.1.0 bundle predates the integration. The unreleased development bundle is `patches-1.2.0.mpp`. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
+
+## Analog aging profiles and compatibility
+
+Open **NeoFilm → Settings → FilmCraft → Analog imperfections**. Authentic is the fresh-install default. Choose Subtle for the earlier look or Expired film for heavier aging. Master intensity scales the entire pass. Each effect also has its own toggle and percentage. Set a percentage to zero to omit that effect. Randomize every render generates fresh aging. Existing saved Analog overrides retain Subtle at migration.
+
+![Synthetic comparison of profiles and isolated effects](images/analog-profiles.png)
+
+The top four panels compare the original and all three profiles. The bottom four isolate individual effects using Expired film. All use the same synthetic scene, fixed seed and 100% intensity, rasterized on the JVM.
+
+Open **NeoFilm → Settings → FilmCraft → Updates & Compatibility** for the installed version, support status, official Play listing, FilmCraft releases and compatibility documentation.
