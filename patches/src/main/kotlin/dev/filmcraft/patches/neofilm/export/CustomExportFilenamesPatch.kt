@@ -18,7 +18,7 @@ private const val EXPORT_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/ExportFi
 @Suppress("unused")
 val customExportFilenamesPatch = patch(
     name = "Custom export filenames",
-    description = "Customize exported photo filenames using {date}, {time}, {yyyy}, {MM}, {dd}, {HH}, {mm}, {ss}, {preset}, {seq}, {source}, and {ts} placeholders, plus gallery album and JPEG quality. Patch-time options serve as initial defaults and can be changed live in NeoFilm → Settings → FilmCraft.",
+    description = "Customize photo export filenames using 12 placeholders (date, time, preset, sequence and more), choose a Pictures/ or DCIM/ gallery album, and set JPEG quality from 70% to 100%. Includes a live filename preview in NeoFilm Settings → FilmCraft → Photo export. Adjust these settings without repatching; there is no separate master off switch.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

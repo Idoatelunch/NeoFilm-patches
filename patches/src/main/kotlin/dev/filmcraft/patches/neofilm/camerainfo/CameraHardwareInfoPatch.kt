@@ -21,7 +21,7 @@ private const val CAMERA_INFO_CLASS = "Ldev/filmcraft/extension/neofilm/CameraIn
 @Suppress("unused")
 val cameraHardwareInfoPatch = patch(
     name = "Camera hardware info",
-    description = "Makes Settings → About → VERSION clickable (and enables the Camera Hardware section in NeoFilm → Settings → FilmCraft) to open a vintage-styled Camera2 hardware diagnostics viewer and clipboard reporter showing real sensors, physical lenses, focal lengths, RAW/manual capabilities, ISO/shutter ranges, resolutions, and Camera2 Extensions.",
+    description = "Adds read-only Camera2 diagnostics showing real sensors, lenses, focal lengths, RAW/manual support, ISO and shutter ranges, resolutions and Camera2 Extensions. Open or copy the hardware report in NeoFilm Settings → FilmCraft → Camera hardware, or tap VERSION in About & Support. This tool changes no hardware capabilities.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

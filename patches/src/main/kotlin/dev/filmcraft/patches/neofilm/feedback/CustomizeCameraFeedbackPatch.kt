@@ -19,7 +19,7 @@ private const val FEEDBACK_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/Camera
 @Suppress("unused")
 val customizeCameraFeedbackPatch = patch(
     name = "Customize camera feedback",
-    description = "Configure shutter audio volume and playback pitch, optionally mute the film-roll reload sound, and customize mechanical shutter haptic strength. Patch-time options serve as initial defaults and can be adjusted live inside NeoFilm → Settings → FilmCraft.",
+    description = "Personalize shutter volume (0–100%), pitch (50–150%), film-roll reload sounds and mechanical haptics (Default, Light, Heavy or Off). Changes take effect on the next camera action. Adjust them in NeoFilm Settings → FilmCraft → Camera feedback without repatching.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

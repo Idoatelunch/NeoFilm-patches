@@ -29,7 +29,7 @@ private const val FREE_ONLY_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/FreeO
 @Suppress("unused")
 val freeOnlyModePatch = patch(
     name = "Free-only mode",
-    description = "Declutters unavailable Pro/VIP UI across Camera, Film Selector, Recipe Lab, Darkroom, Studio, and Settings for free users while preserving real purchase entitlements and keeping Restore Purchases accessible. All options can also be toggled in NeoFilm → Settings → FilmCraft.",
+    description = "Declutters unavailable Pro/VIP interface elements for free users: promotional popups, upgrade banners, locked film stocks, unavailable Recipe Lab and Darkroom controls, upgrade buttons, premium badges and empty spaces. Eight options and a master switch are available in NeoFilm Settings → FilmCraft → Free-only mode; reopen or restart as needed. Does not grant paid features and retains Restore Purchases.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

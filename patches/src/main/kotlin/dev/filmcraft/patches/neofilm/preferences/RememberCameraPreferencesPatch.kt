@@ -20,7 +20,7 @@ private const val PREFS_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraPre
 @Suppress("unused")
 val rememberCameraPreferencesPatch = patch(
     name = "Remember camera preferences",
-    description = "Preserves camera zoom ratio and flash toggle state across app launches (complementing NeoFilm's existing DataStore preferences). Respects hardware lens zoom limits, flash capability, Reset All Settings, and live toggles in NeoFilm → Settings → FilmCraft.",
+    description = "Remembers the last zoom ratio and flash state when you reopen NeoFilm, respecting lens limits and flash capability. Turn each preference on or off independently in NeoFilm Settings → FilmCraft → Camera preferences. Disabling a preference clears its saved value; restoration takes effect on the next cold launch.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

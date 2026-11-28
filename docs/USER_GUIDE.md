@@ -6,7 +6,7 @@ This guide explains exactly where to find, configure, and verify the FilmCraft v
 
 ## Quick Overview: In-App FilmCraft Settings
 
-Everyday FilmCraft settings can be changed in-app without rebuilding the app.
+The eight customization features are designed to coexist. Everyday FilmCraft settings can be changed in-app without rebuilding the app. Color Lab, Analog imperfections, Free-only mode, Remember zoom and Remember flash have off switches. Camera feedback and export settings are adjustable; the settings panel and hardware diagnostics are not switchable effects.
 
 - **Exact Navigation Path:** `NeoFilm → Settings (gear icon) → FILMCRAFT → ◈ FilmCraft (✦ OPEN)`
   - The dedicated **FILMCRAFT** card appears right at the top of NeoFilm's Settings modal (immediately above **CAPTURE ENGINE**) with a distinctive `◈` emblem and NeoFilm amber `✦ OPEN` pill.

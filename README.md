@@ -2,7 +2,9 @@
 
 **More creative control for NeoFilm — Vintage Film Camera.**
 
-FilmCraft is an independent, unofficial collection of eight photography and customization patches compatible with [Morphe](https://github.com/MorpheApp). It adds original film looks, realistic aging effects and practical camera controls, all configurable in-app.
+FilmCraft is an independent, unofficial collection of eight photography and customization patches compatible with [Morphe](https://github.com/MorpheApp). It adds original film looks, realistic aging effects and practical camera controls, with everyday controls available in-app.
+
+FilmCraft is a hobby project built through vibe coding (AI-assisted development) and tested on a real Android device.
 
 **FilmCraft v1.3.0 · NeoFilm 1.6.5 (build 52) · Android 8.0 or newer**
 
@@ -43,7 +45,7 @@ Illustration generated from FilmCraft's synthetic rendering test.
 
 NeoFilm 1.6.6 is not supported. Testing on a Galaxy A35 5G confirmed the exercised features, 50% Analog reset and preservation of app data during an in-place upgrade. Other devices and all possible patch combinations have not been verified.
 
-FilmCraft includes a separate startup compatibility component adapted from Doom's project. A changed signing identity can affect Google Play licensing and purchases, including Restore Purchases. The photography features do not unlock NeoFilm Pro or VIP entitlements.
+The existing build 52 bundle includes a PairIP startup compatibility dependency adapted from Doom's project. In testing, the re-signed app stopped at a Google Play licensing prompt without that component. It is a required dependency of the current feature patches, not a user-configurable effect. A changed signing identity can affect Google Play licensing and purchases, including Restore Purchases. The photography features do not unlock NeoFilm Pro or VIP entitlements.
 
 ## Getting started
 
@@ -54,7 +56,7 @@ Release status: **v1.3.0 is awaiting publication.**
 - [Compatibility](docs/COMPATIBILITY.md)
 - [Changelog](CHANGELOG.md)
 
-Once an authorized installation is available, open **NeoFilm → Settings → FilmCraft** to configure your features.
+For the full photography experience in an authorized installation, the eight customization features are designed to work together. Open **NeoFilm → Settings → FilmCraft** to configure them. Color Lab, Analog imperfections, Free-only mode and remembered preferences can be switched off there; feedback and export controls are adjustable. The settings panel and hardware diagnostics do not have master off switches.
 
 ## License and credits
 
