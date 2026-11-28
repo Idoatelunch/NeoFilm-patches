@@ -15,8 +15,8 @@ Target: NeoFilm 1.6.5 (build 52).
 
 ## Outstanding
 
-- The public catalog and bundle feed have not been published. CI validated the generated catalog privately, but the checked-in files remain placeholders.
-- Gradle declares version 1.3.0; the existing automatic first-release version selection is unresolved. No release workflow has been run.
+- The v1.3.0 catalog and release feed are populated. The stable release asset exists in the private repository.
+- The maintainer created the stable v1.3.0 release manually. The automatic release workflow was not used.
 - Purchase and Restore Purchases behavior remains not fully verified.
 
-No public release or download feed has been created. No functional patch changes are made by this review.
+The repository remains private. Public access has not been verified. No functional patch changes are made by this review.

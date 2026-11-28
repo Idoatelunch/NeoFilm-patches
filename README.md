@@ -49,7 +49,7 @@ The existing build 52 bundle includes a PairIP startup compatibility dependency 
 
 ## Getting started
 
-**[FilmCraft releases](https://github.com/Idoatelunch/NeoFilm-patches/releases)** — v1.3.0 is not yet published.
+**[FilmCraft releases](https://github.com/Idoatelunch/NeoFilm-patches/releases)** — v1.3.0.
 
 - [Installation and data protection](docs/INSTALLATION.md)
 - [Feature guide](docs/USER_GUIDE.md)

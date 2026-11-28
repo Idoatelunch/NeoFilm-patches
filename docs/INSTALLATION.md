@@ -4,7 +4,7 @@
 
 - NeoFilm — Vintage Film Camera **1.6.5** (build 52), package `com.zerodev.neofilm`.
 - Android 8.0 (API 26) or newer.
-- An authorized installation and the appropriate distribution permissions. No public FilmCraft v1.3.0 download has been published yet.
+- An authorized installation and the appropriate distribution permissions. See [FilmCraft releases](https://github.com/Idoatelunch/NeoFilm-patches/releases) for availability.
 
 ## Protect your data
 
