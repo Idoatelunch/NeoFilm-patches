@@ -12,7 +12,8 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 import dev.filmcraft.patches.shared.Constants
 
 private const val PREFS_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraPrefsHook;"
@@ -23,8 +24,8 @@ val rememberCameraPreferencesPatch = patch(
     description = "Preserves camera zoom ratio and flash toggle state across app launches (complementing NeoFilm's existing DataStore preferences). Respects hardware lens zoom limits, flash capability, Reset All Settings, and live toggles in NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(neofilmExtensionPatch))
 
     val rememberZoom by booleanOption(
         key = "rememberZoom",

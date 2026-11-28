@@ -5,14 +5,18 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.registersUsed
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
-import dev.filmcraft.patches.shared.Constants
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 
 private const val FEEDBACK_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/CameraFeedbackHook;"
 
@@ -22,8 +26,8 @@ val customizeCameraFeedbackPatch = patch(
     description = "Configure shutter audio volume and playback pitch, optionally mute the film-roll reload sound, and customize mechanical shutter haptic strength. Patch-time options serve as initial defaults and can be adjusted live inside NeoFilm → Settings → FilmCraft.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(neofilmExtensionPatch))
 
     val shutterVolumePercent by intOption(
         key = "shutterVolumePercent",
@@ -130,13 +134,27 @@ val customizeCameraFeedbackPatch = patch(
             """
         )
 
-        // 4. Always delegate mechanical haptics to live runtime selector
-        MechanicalHapticHelperFingerprint.method.addInstructions(
+        // Replace the old helper body so its try/catch regions do not survive an unconditional return.
+        val haptic = MechanicalHapticHelperFingerprint.method
+        val liveHaptic = MutableMethod(ImmutableMethod(
+            haptic.definingClass,
+            haptic.name,
+            haptic.parameters,
+            haptic.returnType,
+            haptic.accessFlags,
+            haptic.annotations,
+            haptic.hiddenApiRestrictions,
+            MutableMethodImplementation(1)
+        ))
+        liveHaptic.addInstructions(
             0,
             """
                 invoke-static { p0 }, $FEEDBACK_HOOK_CLASS->performLiveHaptic(Landroid/view/View;)V
                 return-void
             """
         )
+        val methods = mutableClassDefBy(haptic.definingClass).methods
+        methods.remove(haptic)
+        methods.add(liveHaptic)
     }
 }

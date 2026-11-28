@@ -3,7 +3,8 @@ package dev.filmcraft.patches.neofilm.colorlab
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 import dev.filmcraft.patches.neofilm.settings.filmcraftSettingsPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
@@ -16,8 +17,8 @@ val colorLabPatch = patch(
     description = "Adds five original film stocks to Camera and Darkroom, with Color Lab controls and three recipe slots in FilmCraft Settings.",
     default = false,
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, filmcraftSettingsPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(filmcraftSettingsPatch))
 
     val looks = mapOf(
         "Off" to "OFF",

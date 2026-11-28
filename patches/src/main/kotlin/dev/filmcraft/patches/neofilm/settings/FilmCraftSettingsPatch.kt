@@ -18,7 +18,8 @@ import dev.filmcraft.patches.neofilm.shared.SettingsAboutCardFingerprint
 import dev.filmcraft.patches.neofilm.shared.resolveSettingsActionHandles
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.settingsActionDispatcherPatch
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
 import dev.filmcraft.patches.shared.Constants
 
 @Suppress("unused")
@@ -27,10 +28,11 @@ val filmcraftSettingsPatch = patch(
     description = "Adds an in-app NeoFilm → Settings → FilmCraft interface matching NeoFilm's dark charcoal and amber design to configure all installed FilmCraft patches live without repatching.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, settingsActionDispatcherPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(settingsActionDispatcherPatch))
 
     execute {
+        installUpdateReminder()
         setFilmCraftConfigBoolean("isSettingsPatchInstalled", true)
 
         val handles = resolveSettingsActionHandles()

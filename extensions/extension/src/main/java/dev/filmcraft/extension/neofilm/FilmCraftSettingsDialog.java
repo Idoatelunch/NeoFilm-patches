@@ -1152,17 +1152,22 @@ public final class FilmCraftSettingsDialog {
     private static LinearLayout buildCompatibilityCard(Context ctx, float d) {
         LinearLayout card = createCard(ctx, d);
         String installed = "Unknown";
-        boolean supported = false;
+        String status = "Unverified";
         try {
             android.content.pm.PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
             installed = info.versionName + " (build " + info.versionCode + ")";
-            supported = "com.zerodev.neofilm".equals(info.packageName)
-                && FilmCraftConfig.COMPATIBLE_NEOFILM_VERSION.equals(info.versionName) && info.versionCode == 52;
+            status = FilmCraftConfig.Target.status(info.packageName, info.versionName, info.versionCode);
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {}
         addKeyValueRow(ctx, d, card, "Installed NeoFilm", installed);
         addKeyValueRow(ctx, d, card, "FilmCraft version", FilmCraftConfig.FILMCRAFT_VERSION);
-        addKeyValueRow(ctx, d, card, "Supported NeoFilm", FilmCraftConfig.COMPATIBLE_NEOFILM_VERSION + " (build 52)");
-        addKeyValueRow(ctx, d, card, "Compatibility", supported ? "Supported" : "Unverified");
+        for (FilmCraftConfig.Target target : FilmCraftConfig.Target.values()) {
+            addKeyValueRow(ctx, d, card, target.supported ? "Supported NeoFilm" : "Testing candidate",
+                target.version + " (build " + target.code + ")");
+        }
+        addKeyValueRow(ctx, d, card, "Compatibility", status);
+        addToggleRow(ctx, d, card, "Remind once per version",
+            "After Later, skip repeat optional reminders. NeoFilm provides no security-release classification.",
+            NeoFilmPrefs.remindOnce(), value -> NeoFilmPrefs.setRemindOnce(ctx, value));
         String repo = "https://github.com/Idoatelunch/NeoFilm-patches";
         addWebLink(ctx, d, card, "NeoFilm on Google Play", "https://play.google.com/store/apps/details?id=com.zerodev.neofilm");
         addWebLink(ctx, d, card, "FilmCraft releases", repo + "/releases");
