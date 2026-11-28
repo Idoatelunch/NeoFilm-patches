@@ -43,13 +43,13 @@ Illustration generated from FilmCraft's synthetic rendering test.
 |---|---|---|
 | 1.3.0 | 1.6.5 (52) | 8.0+ (API 26+) |
 
-NeoFilm 1.6.6 is not supported. Testing on a Galaxy A35 5G confirmed the exercised features, 50% Analog reset and preservation of app data during an in-place upgrade. Other devices and all possible patch combinations have not been verified.
+Only NeoFilm 1.6.5 is supported. Other versions are not supported.
 
 The existing build 52 bundle includes a PairIP startup compatibility dependency adapted from Doom's project. In testing, the re-signed app stopped at a Google Play licensing prompt without that component. It is a required dependency of the current feature patches, not a user-configurable effect. A changed signing identity can affect Google Play licensing and purchases, including Restore Purchases. The photography features do not unlock NeoFilm Pro or VIP entitlements.
 
 ## Getting started
 
-Release status: **v1.3.0 is awaiting publication.**
+**[FilmCraft releases](https://github.com/Idoatelunch/NeoFilm-patches/releases)** — v1.3.0 is not yet published.
 
 - [Installation and data protection](docs/INSTALLATION.md)
 - [Feature guide](docs/USER_GUIDE.md)

@@ -1,20 +1,20 @@
-# v1.3.0 release checklist
+# FilmCraft v1.3.0 release checklist
 
-**Target:** NeoFilm 1.6.5 (52). Stable patch source: `0ef7b89`. No changes to 1.6.6.
+Target: NeoFilm 1.6.5 (build 52).
 
-## Done
+## Verified
 
-- Eight customization features and existing patch behavior preserved; their descriptions have been expanded for direct display in the patch manager.
-- Owner reports passing device tests, 50% Analog reset and same-key upgrade.
-- Stable CI and first release-preparation PR CI passed ([PR CI](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46158106567)).
-- Public-facing feature description, user guide, data protection notes and changelog revised.
-- Scheduled compatibility checking paused; in-app version information retained.
-- License and upstream attribution retained.
+- CI, host tests and Android API 26 check passed for the latest metadata commit before this documentation cleanup.
+- Device owner confirmed exercised features, the 50% Analog reset and same-key upgrade.
+- Gitleaks scan reported no leaks across 42 reachable commits; historical filename review found no APK/XAPK, compiled patch bundle or signing-key files.
+- Public-facing documentation, compatibility page, issue forms and feature descriptions reviewed. Existing source and patch behavior unchanged.
 
-## Before publishing
+## Before publication
 
-1. Confirm rights-holder permission for public redistribution of the bundled startup compatibility component; the documented permission covers private sharing. Keep the repository private until resolved.
-2. Record the exact final candidate's clean-install and purchase limitations; no repeat of already confirmed upgrade or reset tests is needed. Review the repository history and private attachments for secrets or proprietary files before changing visibility. Current stable-tree filename checks found no APKs or private keys, but are not a complete audit.
-3. Confirm the first release version and generated catalog/feed. Gradle is set to 1.3.0, but the automatic semantic-release version is unverified and the generated metadata is still empty. Do not publish placeholder links. Review CI for the metadata changes and verify the resulting patch descriptions in the generated catalog.
+- Confirm public distribution permission; the current documented scope covers private sharing only.
+- Confirm an authorized clean installation of the exact final candidate and record purchase limitations.
+- Review private PR attachments, commit author metadata and historical documents if they should not become public. Removing text from a current file does not remove it from history.
+- Verify release version and generated catalog/feed. Do not publish placeholders or run the release workflow before authorization and review.
+- Review CI for the latest documentation commit.
 
-No public release has been created. PairIP's existing dependency and implementation are unchanged. Actual device screenshots are optional; the existing illustration is labeled as synthetic.
+Repository remains private. No public release has been created.
