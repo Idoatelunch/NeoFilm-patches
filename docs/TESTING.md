@@ -10,10 +10,10 @@ Target: NeoFilm 1.6.5 (build 52).
 | Exercised features on Samsung Galaxy A35 5G | Passed (device owner reported) |
 | 50% Analog default and reset | Passed (device owner reported) |
 | Same-key in-place upgrade and data preservation | Passed (device owner reported) |
-| Exact final candidate clean installation | Pending confirmation |
+| Exact final candidate clean installation | Passed (device owner reported) |
 | Purchase and Restore Purchases behavior | Not fully verified |
 | Other devices and performance measurements | Not fully verified |
 
-[CI results for the last tested metadata commit](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46159708308).
+[CI results for the candidate tested by the maintainer](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46162943221). Candidate commit: `333106e`.
 
 Compilation and host tests do not establish runtime compatibility. NeoFilm 1.6.6 is not supported by this release.
