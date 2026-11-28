@@ -1,57 +1,61 @@
-# FilmCraft Custom Patches for NeoFilm
+# FilmCraft
 
-Independent, unofficial photography and customization patches compatible with [Morphe](https://github.com/MorpheApp) for **NeoFilm — Vintage Film Camera**.
+**More creative control for NeoFilm — Vintage Film Camera.**
 
-FilmCraft adds original film looks, adjustable aging effects and practical camera controls. It is not affiliated with ZERO dev or the Morphe project. FilmCraft does not grant paid NeoFilm features.
+FilmCraft is an independent, unofficial collection of eight photography and customization patches compatible with [Morphe](https://github.com/MorpheApp). It adds original film looks, realistic aging effects and practical camera controls, all configurable in-app.
 
-> **v1.3.0 release candidate — private review.** NeoFilm 1.6.5 (build 52) is the sole target for this release. NeoFilm 1.6.6 is not supported. Public release is pending final verification and distribution permission.
+**FilmCraft v1.3.0 · NeoFilm 1.6.5 (build 52) · Android 8.0 or newer**
 
 ## Features
 
 | Feature | What it adds |
 |---|---|
 | FilmCraft Color Lab | Five original film stocks in Camera and Darkroom, adjustable strength, warmth and fade, and three local recipe slots. |
-| Analog imperfections | Subtle, Authentic and Expired film profiles; independent levels for emulsion color drift, dust/fibers, edge patina and vignette; optional render randomization. |
-| FilmCraft settings | Configure installed features live from a dedicated settings panel, with persistent preferences and a FilmCraft-only reset. |
-| Free-only mode | Optional interface decluttering for free users, including locked presets, upgrade banners and redundant badges. Does not unlock paid features. |
-| Customize camera feedback | Shutter volume and pitch, reload sound toggle and haptic profiles. |
-| Custom export filenames | Filename templates, export album selection and JPEG quality. |
-| Remember camera preferences | Restore zoom and flash choices between launches. |
-| Camera hardware info | View and copy a report of the device's Camera2 capabilities. |
+| Analog imperfections | Subtle, Authentic and Expired film profiles, with independent levels for color drift, dust and fibers, edge patina and vignette. |
+| FilmCraft settings | Configure installed features live, save preferences automatically and reset FilmCraft settings independently. |
+| Free-only mode | Hide unavailable premium controls, locked presets, redundant badges and leftover gaps without unlocking paid features. |
+| Customize camera feedback | Adjust shutter volume, pitch, reload sounds and haptics. |
+| Custom export filenames | Choose filename templates, export albums and JPEG quality. |
+| Remember camera preferences | Retain zoom and flash settings between launches. |
+| Camera hardware info | View and copy a report of Camera2 hardware capabilities. |
 
-### Color Lab looks
+## Make every frame your own
 
-Amber Dusk · Rain Glass · Soft Jade · Dune Print · Silver Salt
+### Color Lab
 
-Find the FilmCraft category in Camera and Darkroom, or use **Settings → FilmCraft → Color Lab**. The Original selection provides a neutral baseline.
+**Amber Dusk · Rain Glass · Soft Jade · Dune Print · Silver Salt**
 
-### Analog profiles
+Find FilmCraft in the native Camera and Darkroom film selectors. Fine-tune your look in **Settings → FilmCraft → Color Lab**, or save it to one of three recipe slots.
 
-Start with Authentic at 50% master intensity. Adjust each effect independently to suit your photos.
+### Analog imperfections
 
-![Synthetic comparison of aging profiles and effects](docs/images/analog-profiles.png)
+Choose Subtle, Authentic or Expired film. Start with Authentic at 50% intensity and adjust each effect independently.
 
-The comparison is a synthetic host-test image, not a sample captured on a phone.
+![Comparison of Analog profiles and individual effects](docs/images/analog-profiles.png)
+
+Illustration generated from FilmCraft's synthetic rendering test.
 
 ## Compatibility
 
-| Package | NeoFilm | FilmCraft | Minimum Android API |
-|---|---|---|---|
-| `com.zerodev.neofilm` | 1.6.5 (52) | 1.3.0 candidate | 26 |
+| FilmCraft | NeoFilm | Android |
+|---|---|---|
+| 1.3.0 | 1.6.5 (52) | 8.0+ (API 26+) |
 
-CI build, API 26 and host checks passed on stable source commit `0ef7b89`. The owner reported successful testing on a Galaxy A35 5G, including the final 50% Analog default and reset, and an in-place same-key upgrade preserving data. These are not claims of comprehensive testing across all devices.
+NeoFilm 1.6.6 is not supported. Testing on a Galaxy A35 5G confirmed the exercised features, 50% Analog reset and preservation of app data during an in-place upgrade. Other devices and all possible patch combinations have not been verified.
 
-An altered signing identity can affect application startup, Play Billing and Restore Purchases. FilmCraft's feature patches preserve purchase-entitlement logic; this does not guarantee that Google Play recognizes a re-signed installation. Do not treat a successful compilation as evidence of runtime or purchase compatibility.
+FilmCraft includes a separate startup compatibility component adapted from Doom's project. A changed signing identity can affect Google Play licensing and purchases, including Restore Purchases. The photography features do not unlock NeoFilm Pro or VIP entitlements.
 
-## Documentation
+## Getting started
 
-- [User guide](docs/USER_GUIDE.md)
-- [Installation and data protection notes](docs/INSTALLATION.md)
+Release status: **v1.3.0 is awaiting publication.**
+
+- [Installation and data protection](docs/INSTALLATION.md)
+- [Feature guide](docs/USER_GUIDE.md)
 - [Compatibility](docs/COMPATIBILITY.md)
-- [Testing report](docs/TESTING.md)
 - [Changelog](CHANGELOG.md)
-- [Release readiness (private)](docs/RELEASE_READINESS.md)
 
-## License and attribution
+Once an authorized installation is available, open **NeoFilm → Settings → FilmCraft** to configure your features.
 
-FilmCraft is licensed under GPL-3.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for upstream attribution and branding requirements. This license does not grant permission to redistribute NeoFilm or override the rights holder's separate distribution requirements.
+## License and credits
+
+FilmCraft is licensed under [GPL-3.0](LICENSE). See [NOTICE](NOTICE) for upstream attribution, including the Morphe project and Doom's Morphe Patches. FilmCraft is not affiliated with ZERO dev or Morphe. NeoFilm itself is not distributed by this project.

@@ -1,12 +1,10 @@
-# NeoFilm compatibility
+# Compatibility
 
-| Package | Version | Build | Status |
-|---|---|---|---|
-| com.zerodev.neofilm | 1.6.5 | 52 | Sole v1.3.0 target. Device-reported feature, reset and same-key upgrade passes; exact final clean-install evidence remains outstanding. |
-| com.zerodev.neofilm | 1.6.6 | 53 | Not supported for this release. Separate draft PR #11 remains unchanged. |
+| NeoFilm | FilmCraft | Status |
+|---|---|---|
+| 1.6.5 (52) | 1.3.0 | Release target |
+| 1.6.6 (53) | — | Not supported |
 
-The scheduled weekly NeoFilm listing check is paused. The workflow remains available for a deliberate manual review. In-app installed-version and compatibility information remains available.
+Minimum Android version: 8.0 (API 26). The exercised features, Analog reset and same-key upgrade have passed owner-reported testing on a Galaxy A35 5G. See the [testing report](TESTING.md) for coverage and limitations.
 
-A new listing or a successful compilation does not establish support for a newer NeoFilm version. Any future compatibility work requires a separate decision and verification. No new app versions are being developed as part of v1.3.0 release preparation.
-
-See [testing](TESTING.md) and [release readiness](RELEASE_READINESS.md).
+Open **Settings → FilmCraft → Updates & Compatibility** to check installed version information. New NeoFilm releases are not automatically supported.

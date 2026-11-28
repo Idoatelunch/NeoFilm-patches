@@ -188,7 +188,7 @@ Use **Save recipe** and **Load recipe** to store and recall up to three sets of 
 
 ## Installation compatibility
 
-This guide describes the private v1.3.0 candidate targeting NeoFilm 1.6.5 only. The application's signing identity can affect startup and legitimate purchases. See [installation notes](INSTALLATION.md) and [release readiness](RELEASE_READINESS.md).
+FilmCraft v1.3.0 targets NeoFilm 1.6.5 only. The application's signing identity can affect startup and legitimate purchases. See [installation notes](INSTALLATION.md).
 
 ## Analog aging profiles and compatibility
 

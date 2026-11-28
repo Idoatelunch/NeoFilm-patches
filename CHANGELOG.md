@@ -2,12 +2,16 @@
 
 All notable changes to **FilmCraft Custom Patches for NeoFilm** are documented in this file.
 
-## [1.3.0] (Release candidate; unpublished)
+## [1.3.0] (Unpublished)
 
+First planned public version for NeoFilm 1.6.5 (build 52), incorporating all eight FilmCraft customization features.
+
+- Five original native Color Lab looks in Camera and Darkroom, plus strength, warmth, fade and three recipe slots.
+- Integrated FilmCraft settings, optional Free-only interface, configurable camera feedback, custom export filenames, remembered camera preferences and camera diagnostics.
 - Raised the recommended Analog master intensity to 50% for new installations and resets. Existing saved intensities are preserved.
 - Added three Analog aging profiles and four effect levels. Existing saved Analog overrides migrate to Subtle.
-- Added installed-version reporting and documentation links in FilmCraft Settings. The scheduled listing check is paused for this release; a manual review remains available.
-- First planned public release, including the cumulative native Color Lab and original customization work below. NeoFilm 1.6.5 (52) is the sole supported target; no 1.6.6 changes are included.
+- Added installed-version and compatibility information in FilmCraft Settings.
+- NeoFilm 1.6.6 is not supported.
 
 ## [1.2.0] (Unreleased)
 

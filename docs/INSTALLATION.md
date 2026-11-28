@@ -1,34 +1,27 @@
-# FilmCraft v1.3.0 — Installation and data protection
+# Getting started with FilmCraft
 
-**Release status:** Private release candidate for NeoFilm 1.6.5 (versionCode 52). No public release or update feed has been published. These notes describe prerequisites and acceptance criteria, not a public download or activation workflow.
+## Requirements
 
-## Before testing
+- NeoFilm — Vintage Film Camera **1.6.5** (build 52), package `com.zerodev.neofilm`.
+- Android 8.0 (API 26) or newer.
+- An authorized installation and the appropriate distribution permissions. No public FilmCraft v1.3.0 download has been published yet.
 
-- Confirm that the NeoFilm package is `com.zerodev.neofilm` and the version is 1.6.5 (52).
-- Use an authorized test environment and the exact candidate under review. NeoFilm 1.6.6 and other versions are outside this release's scope.
-- Export important photos, unfinished edits and recipes before changing installations. Do not assume that app-private data survives uninstall.
-- Android requires the same signing identity for an in-place upgrade. A differently signed installation may require uninstalling the existing app; this can remove app data.
-- Keep signing keys and credentials private. Never include them in a release or issue attachment.
+## Protect your data
 
-## Acceptance checks
+Before changing an installation, export any important photos, unfinished edits and film recipes. Android requires the same signing identity for an in-place update. Switching signing identities may require uninstalling the app, which can remove app-private data.
 
-1. Record candidate identity, NeoFilm version, device/Android version and installation type.
-2. Verify an authorized clean installation starts and opens the camera.
-3. Verify an in-place same-key upgrade preserves existing photos, recipes and settings.
-4. Check camera capture, Darkroom and export, Free-only mode alongside Color Lab, Analog controls and the 50% reset default.
-5. Record the observed status of legitimate purchases and Restore Purchases. Re-signing may prevent Google Play Billing from functioning; do not promise that purchases transfer.
-6. Verify the app reopens after force-stop.
-
-The owner reports the same-key upgrade passed and the 50% reset works on a Galaxy A35 5G. Exact final-bundle clean-install evidence remains outstanding.
+Existing NeoFilm Pro/VIP purchases and Restore Purchases may not work in re-signed installations. FilmCraft does not provide paid NeoFilm features.
 
 ## Using FilmCraft
 
-The eight feature controls are described in the [user guide](USER_GUIDE.md). Open **NeoFilm → Settings → FilmCraft** to configure installed features, and **Updates & Compatibility** to see version information.
+After an authorized installation, open **NeoFilm → Settings → FilmCraft**. Configure the features you have installed. Changes persist across restarts, and the FilmCraft reset does not reset NeoFilm's own settings.
 
-## Returning to the original app
+For feature instructions, see the [user guide](USER_GUIDE.md).
 
-Back up anything stored in the app, then follow NeoFilm's official installation and support guidance. A change of signing identity can require uninstalling the current installation.
+## Troubleshooting
 
-## Distribution
+If the app does not start, check the supported version and consult the publisher or authorized distributor. When reporting a problem, include your NeoFilm version, FilmCraft version, device, Android version and the exact error. Do not upload proprietary APKs, personal data or signing keys.
 
-Do not redistribute NeoFilm APK/XAPK files, private signing keys, or other proprietary test artifacts. Publication is subject to the scope of rights-holder authorization and the [release readiness review](RELEASE_READINESS.md).
+## Returning to stock NeoFilm
+
+Back up your app data and follow NeoFilm's official installation guidance. A signing-identity change can require uninstalling the current app.
