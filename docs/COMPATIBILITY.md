@@ -3,7 +3,7 @@
 | Package | Version | Build | Status |
 |---|---|---|---|
 | com.zerodev.neofilm | 1.6.5 | 52 | Supported target. The user verified the final 50% Analog default and reset on the Galaxy A35 5G. |
-| com.zerodev.neofilm | 1.6.6 | 53 | All eight feature patches applied to the original XAPK. Launch verification is blocked pending a licensed test build. |
+| com.zerodev.neofilm | 1.6.6 | 53 | All eight feature patches applied to the original XAPK. The tester reported a Google Play licensing prompt at the Morphe-patched launch. |
 
 The weekly **NeoFilm compatibility watch** runs the photography host tests on dev and compares the US Google Play listing with the reviewed target. A version difference or unreadable listing flags the run for review. The scheduled workflow must exist on the default branch. Regional staged rollouts can differ. Reviewers can also run the workflow manually.
 
@@ -21,13 +21,13 @@ For offline patch verification, use the **FilmCraft Custom Patches (NeoFilm 1.6.
 
 PR #7 records rights-holder authorization for the PairIP compatibility change on NeoFilm 1.6.5 and for sharing it in the private repository. The dependency has a build 52 compatibility declaration and execution guard. The build 53 artifact excludes that patch and its dependency. Its Free-only observer reads the Pro status emitted by NeoFilm and leaves the emitted value intact. Runtime acceptance requires a test installation where the normal licensing and entitlement checks succeed. [PR #7](https://github.com/Idoatelunch/NeoFilm-patches/pull/7)
 
-### Licensed launch on the Galaxy A35
+### Morphe launch on the Galaxy A35
 
-The project owner confirmed authorization to test build 53. A licensed build containing the PR #11 fixes is still needed. For the Play Console route, the publisher integrates the fixes into a build from the 1.6.6 source, uploads it to NeoFilm’s internal testing track, and invites the tester’s Play account. Play App Signing signs the APK delivered to the phone. PairIP, Play Billing, RevenueCat and purchase handling operate normally during the test. [Internal testing](https://support.google.com/googleplay/android-developer/answer/9845334) · [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756)
+The project owner confirmed authorization to test build 53 and reported a Google Play licensing prompt when launching the PR #11 candidate installed by Morphe. The exact dialog text and startup logs are pending. Google Play documents an installer check that can display this prompt, and Morphe signs its output with the user's keystore. The device result is needed to diagnose which check stopped launch. [Google Play installer check](https://support.google.com/googleplay/android-developer/answer/15621622) · [Morphe patching process](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patching-process.md)
 
-Play requires a new upload to use an unused version code. If the publisher makes a new test build from the build 53 source, record its actual version code and the FilmCraft commit. Its result applies to the tested artifact. [Android versioning](https://developer.android.com/studio/publish/versioning)
+Acceptance applies to the APK that Morphe patches, signs and installs. If a stock Play installation is available for comparison, record its launch result on the same Play account. Capture the full prompt, device OS, Morphe version and installer, candidate commit, and APK signing certificate fingerprint. An authorization arrangement must support the Morphe-signed artifact through NeoFilm’s normal launch checks. No such arrangement is currently confirmed for build 53.
 
-Record the install channel, version code and device OS. Confirm the app opens to the camera with FilmCraft available on the first launch and again after a force-stop. Record the exact prompt or crash if access stops before the camera opens. PR #11 stays in draft and build 53 stays a testing candidate pending a successful licensed launch.
+Keep PR #11 in draft until the Morphe installation opens to the camera, reopens after a force-stop, exercises all eight FilmCraft features and preserves legitimate purchase entitlements.
 
 ### Changes required for build 53
 

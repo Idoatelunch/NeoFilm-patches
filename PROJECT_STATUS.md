@@ -10,7 +10,7 @@
 
 ## v1.3.0 beta preparation
 
-The user confirmed the 50% Analog default and reset on the Galaxy A35 5G with NeoFilm 1.6.5. On the build 53 branch, the uploaded Play-signed XAPK matched the original analysis and all eight ordinary patches applied individually and together. Restoring the Free-only hooks from `0ef7b89` resolved the Darkroom matcher failure reproduced at PR #10. Launch, rendering and purchase behavior still await a device test using a licensed build. [Compatibility investigation](docs/COMPATIBILITY.md)
+The user confirmed the 50% Analog default and reset on the Galaxy A35 5G with NeoFilm 1.6.5. On the build 53 branch, the uploaded Play-signed XAPK matched the original analysis and all eight ordinary patches applied individually and together. Restoring the Free-only hooks from `0ef7b89` resolved the Darkroom matcher failure reproduced at PR #10. The user reported a Google Play licensing prompt at launch on the Morphe-patched build 53 candidate. Launch, feature behavior and purchase entitlements remain pending on that installation workflow. [Compatibility investigation](docs/COMPATIBILITY.md)
 
 ## Summary of Completed Work
 
