@@ -10,6 +10,12 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
+val candidate = providers.gradleProperty("neoFilmCandidate").orNull == "true"
+kotlin.sourceSets.named("main") {
+    kotlin.srcDir(if (candidate) "src/candidate/kotlin" else "src/supported/kotlin")
+    if (candidate) kotlin.exclude("**/PairIpCompatibilityPatch.kt")
+}
+
 group = "dev.filmcraft.patches"
 
 patches {

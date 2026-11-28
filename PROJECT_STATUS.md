@@ -10,7 +10,7 @@
 
 ## v1.3.0 beta preparation
 
-Based on cumulative dev at `d214dd2`, including both PR #7 and the native Color Lab from PR #8. Host tests and the clean offline build/API 26 check passed for the enhanced Analog renderer and settings. The user reported a Galaxy A35 5G pass for all exercised features, including enhanced Analog profiles. The final 50% default and reset are covered by host tests and await device validation. NeoFilm 1.6.6 and optional reminder suppression await the original APK and a verified decision point. [Compatibility investigation](docs/COMPATIBILITY.md)
+Based on cumulative dev at `d214dd2`, including both PR #7 and the native Color Lab from PR #8. Host tests and the clean offline build/API 26 check passed for the enhanced Analog renderer and settings. The user reported a Galaxy A35 5G pass for all exercised features, including enhanced Analog profiles. The final 50% default and reset are covered by host tests and await device validation. Antigravity completed the original build 53 analysis. The separate candidate and per-version listing reminder await new local and device QA. [Compatibility investigation](docs/COMPATIBILITY.md)
 
 ## Summary of Completed Work
 

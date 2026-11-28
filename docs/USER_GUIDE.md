@@ -200,3 +200,5 @@ Open **NeoFilm → Settings → FilmCraft → Analog imperfections**. Start with
 The top four panels compare the original and all three profiles. The bottom four isolate individual effects using Expired film. All use the same synthetic scene, fixed seed and 100% intensity, rasterized on the JVM.
 
 Open **NeoFilm → Settings → FilmCraft → Updates & Compatibility** for the installed version, support status, official Play listing, FilmCraft releases and compatibility documentation.
+
+**NeoFilm → Settings → FilmCraft → Updates & Compatibility → Remind once per version** is off by default. On a Play Store listing reminder, choose Later to dismiss that version. The setting skips automatic presentation for the same dismiss key. A different version can prompt again. Settings → About still shows available updates and supports manual checks. Dismissed idle flexible Play updates also qualify. Immediate-only, in-progress and downloaded updates retain stock behavior. NeoFilm supplies no release-severity metadata for identifying security updates.
