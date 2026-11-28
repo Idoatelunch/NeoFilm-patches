@@ -1,6 +1,6 @@
 # Project Status — FilmCraft NeoFilm Patches
 
-- **Last updated** 2026-11-27
+- **Last updated** 2026-11-28
 - **Integration branch** `dev`
 - **Development version** `1.3.0` (unreleased)
 - **Development bundle** `patches/build/libs/patches-1.3.0.mpp`
@@ -10,7 +10,7 @@
 
 ## v1.3.0 beta preparation
 
-Based on cumulative dev at `d214dd2`, including both PR #7 and the native Color Lab from PR #8. Host tests and the clean offline build/API 26 check passed for the enhanced Analog renderer and settings. The user reported a Galaxy A35 5G pass for all exercised features, including enhanced Analog profiles. The final 50% default and reset are covered by host tests and await device validation. Antigravity completed the original build 53 analysis. The separate candidate and per-version listing reminder await new local and device QA. [Compatibility investigation](docs/COMPATIBILITY.md)
+The user confirmed the 50% Analog default and reset on the Galaxy A35 5G with NeoFilm 1.6.5. On the build 53 branch, the uploaded Play-signed XAPK matched the original analysis and all eight ordinary patches applied individually and together. Restoring the Free-only hooks from `0ef7b89` resolved the Darkroom matcher failure reproduced at PR #10. Launch, rendering and purchase behavior still await a device test using a licensed build. [Compatibility investigation](docs/COMPATIBILITY.md)
 
 ## Summary of Completed Work
 

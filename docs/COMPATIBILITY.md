@@ -2,8 +2,8 @@
 
 | Package | Version | Build | Status |
 |---|---|---|---|
-| com.zerodev.neofilm | 1.6.5 | 52 | Supported target. User-reported Galaxy A35 5G pass for tested v1.3.0 features. Final 50% default awaits device validation. |
-| com.zerodev.neofilm | 1.6.6 | 53 | Testing candidate, original APK inspected |
+| com.zerodev.neofilm | 1.6.5 | 52 | Supported target. The user verified the final 50% Analog default and reset on the Galaxy A35 5G. |
+| com.zerodev.neofilm | 1.6.6 | 53 | All eight ordinary patches applied to the original XAPK. Device testing pending. |
 
 The weekly **NeoFilm compatibility watch** runs the photography host tests on dev and compares the US Google Play listing with the reviewed target. A version difference or unreadable listing flags the run for review. The scheduled workflow must exist on the default branch. Regional staged rollouts can differ. Reviewers can also run the workflow manually.
 
@@ -17,7 +17,15 @@ The weekly **NeoFilm compatibility watch** runs the photography host tests on de
 
 ## Testing the build 53 candidate
 
-Use the CI artifact **filmcraft-1.6.6-testing-candidate** for signed build 53. Its eight ordinary features use the testing target and omit the licensing patch and dependency. The standard **filmcraft-patches-mpp** artifact retains the complete build 52 configuration. Locally, use `./gradlew clean buildAndroid checkAndroidApi -PneoFilmCandidate=true --offline --no-daemon` for build 53 and omit the property for build 52. Preserve each output before the next build.
+Use the **FilmCraft Custom Patches (NeoFilm 1.6.6 Testing)** patch source with the original Play-signed build 53 XAPK. Locally, use `./gradlew clean buildAndroid checkAndroidApi -PneoFilmCandidate=true --offline --no-daemon` for build 53 and omit the property for build 52. Preserve each output before the next build.
+
+PR #7 records rights-holder authorization for the PairIP compatibility change on NeoFilm 1.6.5 and for sharing it in the private repository. The dependency has a build 52 compatibility declaration and execution guard. The build 53 artifact excludes that patch and its dependency. Its Free-only observer reads the Pro status emitted by NeoFilm and leaves the emitted value intact. Runtime acceptance requires a test installation where the normal licensing and entitlement checks succeed. [PR #7](https://github.com/Idoatelunch/NeoFilm-patches/pull/7)
+
+### Changes required for build 53
+
+The build 53 bitmap exporter calls a shared MediaStore album builder and a separate JPEG encoder. The candidate targets those calls and the new RAW and Studio file-copy entry points. The build 52 export path still uses the original staging fingerprint. The candidate also adds build 53 target reporting and carries PR #10’s opt-in per-version reminder.
+
+The verified Free-only, Camera preferences, Color Lab, Settings layout, Camera feedback, Camera hardware and three Analog render fingerprints still match build 53. PR #10's Darkroom Free-only matcher collected multiple lambda captures for one menu and aborted at `single()`. The restored menu anchors select the Import LUT block. Both the solo patch and the full set now apply to the uploaded XAPK. The haptic hook replaces the delegated helper body so the obsolete exception regions are removed. [Original APK comparison](../NEOFILM_1_6_6_COMPATIBILITY.md)
 
 ### Antigravity acceptance checklist
 

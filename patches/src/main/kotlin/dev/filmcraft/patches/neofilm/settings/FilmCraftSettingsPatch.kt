@@ -110,8 +110,7 @@ val filmcraftSettingsPatch = patch(
         for (insn in aboutInsns) {
             if (insn.opcode == Opcode.SGET_OBJECT && insn is ReferenceInstruction) {
                 val ref = insn.reference as? FieldReference ?: continue
-                if (ref.type == ref.definingClass &&
-                    (ref.type == modifierParamType || app.morphe.patcher.patch.mutableClassDefByOrNull(ref.type)?.interfaces?.contains(modifierParamType) == true)) {
+                if (ref.definingClass.startsWith("Lv1/") && ref.type == ref.definingClass) {
                     modifierCompanionField = ref
                     break
                 }

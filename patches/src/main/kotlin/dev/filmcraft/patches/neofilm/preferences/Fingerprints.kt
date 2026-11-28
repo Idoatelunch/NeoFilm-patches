@@ -38,10 +38,16 @@ internal object CameraManagerSetFlashEnabledFingerprint : Fingerprint(
 internal object CameraViewModelInitFingerprint : Fingerprint(
     name = "<init>",
     returnType = "V",
-    custom = { method, _ ->
-        method.parameterTypes.contains("Lcom/zerodev/neofilm/data/camera/CameraManager;") &&
-            method.parameterTypes.contains("Lcom/zerodev/neofilm/data/settings/SettingsRepository;")
-    },
+    parameters = listOf(
+        "Landroid/content/Context;",
+        "Lcom/zerodev/neofilm/data/camera/CameraManager;",
+        "Lcom/zerodev/neofilm/data/sound/SoundManager;",
+        "Lcom/zerodev/neofilm/data/settings/SettingsRepository;",
+        "Lcom/zerodev/neofilm/data/sensor/OrientationSensorManager;",
+        "Lcom/zerodev/neofilm/data/studio/FrameRepository;",
+        "Lcom/zerodev/neofilm/data/subscription/UserSubscriptionRepository;",
+        "Lcom/zerodev/neofilm/data/film/UserPresetRepository;"
+    ),
     filters = listOf(
         string("cameraManager"),
         string("settingsRepository"),

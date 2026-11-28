@@ -113,7 +113,7 @@ val rememberCameraPreferencesPatch = patch(
         val zoomParamOffset = findParamSlotOffsetForField(zoomFieldName)
 
         // 2. Patch CameraViewModel.<init> so initial CameraUiState restores zoom & flash when enabled
-        CameraViewModelInitFingerprint.matchAll().single().method.apply {
+        CameraViewModelInitFingerprint.method.apply {
             val vmInsns = implementation!!.instructions.toList()
             val invokeIdx = vmInsns.indexOfFirst { insn ->
                 insn is ReferenceInstruction &&

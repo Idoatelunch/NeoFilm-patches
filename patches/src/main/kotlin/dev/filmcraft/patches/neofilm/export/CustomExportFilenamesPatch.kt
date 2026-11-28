@@ -1,6 +1,7 @@
 package dev.filmcraft.patches.neofilm.export
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
@@ -10,7 +11,6 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
-import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigInt
@@ -102,51 +102,10 @@ val customExportFilenamesPatch = patch(
             "invoke-static/range { p1 .. p1 }, $EXPORT_HOOK_CLASS->recordPresetId(Ljava/lang/String;)V"
         )
 
-        val bitmap = CentralGalleryExportFingerprint.matchAll().single().method
-        val owner = mutableClassDefBy(bitmap.definingClass)
-        fun MutableMethod.stringSites(text: String) = implementation!!.instructions.withIndex().filter {
-            ((it.value as? ReferenceInstruction)?.reference as? StringReference)?.string == text
-        }
-        fun MutableMethod.calls(target: MutableMethod) = implementation!!.instructions.any {
-            (it as? ReferenceInstruction)?.reference == target
-        }
-        val inline = bitmap.stringSites("Pictures/NeoFilm").isNotEmpty()
-        val album = if (inline) bitmap else owner.methods.single {
-            it.returnType == "Landroid/content/ContentValues;" &&
-                it.parameterTypes == listOf("I", "J", "Ljava/lang/String;", "Ljava/lang/String;") &&
-                listOf("_display_name", "mime_type", "relative_path", "Pictures/NeoFilm", "is_pending").all { key ->
-                    it.stringSites(key).size == 1
-                } && bitmap.calls(it)
-        }
-        val albumSite = album.stringSites("Pictures/NeoFilm").single()
-        val folderReg = (albumSite.value as OneRegisterInstruction).registerA
-        album.addInstructions(albumSite.index + 1, """
-            invoke-static {}, $EXPORT_HOOK_CLASS->getExportAlbum()Ljava/lang/String;
-            move-result-object v$folderReg
-        """)
-        val qualitySite = bitmap.implementation!!.instructions.withIndex().single {
-            (it.value as? WideLiteralInstruction)?.wideLiteral == 95L
-        }
-        val qualityReg = (qualitySite.value as OneRegisterInstruction).registerA
-        bitmap.addInstructions(qualitySite.index + 1, """
-            invoke-static {}, $EXPORT_HOOK_CLASS->getJpegQuality()I
-            move-result v$qualityReg
-        """)
-        fun nameAtEntry(method: MutableMethod, helper: String) {
-            // p2 is the display stem and p3/p4 the timestamp in all three static exporters.
-            method.addInstructions(0, """
-                invoke-static/range {p2 .. p4}, $EXPORT_HOOK_CLASS->$helper(Ljava/lang/String;J)Ljava/lang/String;
-                move-result-object p2
-            """)
-        }
-        nameAtEntry(bitmap, "galleryStem")
-        if (!inline) {
-            fun fileExporter(second: String, tags: List<String>, tail: List<String>) = owner.methods.single {
-                it.parameterTypes == listOf("Landroid/content/Context;", second, "Ljava/lang/String;", "J") + tail &&
-                    it.returnType == bitmap.returnType && it.calls(album) && tags.all { tag -> it.stringSites(tag).isNotEmpty() }
-            }
-            nameAtEntry(fileExporter("Ljava/io/File;", listOf(".dng", "image/x-adobe-dng"), listOf("I")), "rawStem")
-            nameAtEntry(fileExporter("Ljava/lang/String;", listOf("sourceUriString", "displayNamePrefix"), emptyList()), "studioStem")
+        if (featureCompatibility === Constants.CANDIDATE) {
+            patchModularGalleryExport()
+        } else {
+            patchLegacyGalleryExport()
         }
 
         // Helper for direct ContentValues.put("_display_name", nameReg) + dynamic album hooks
@@ -155,7 +114,7 @@ val customExportFilenamesPatch = patch(
             putDisplayNameRegs: List<Int>,
             folderIndex: Int,
             folderReg: Int,
-            method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod,
+            method: MutableMethod,
             sourceTag: String
         ) {
             // Bottom-to-top edits preserve instruction indices.
@@ -223,4 +182,77 @@ val customExportFilenamesPatch = patch(
             )
         }
     }
+}
+
+private fun patchLegacyGalleryExport() {
+    with(CentralGalleryExportFingerprint) {
+        val quality = instructionMatches[1]
+        val folder = instructionMatches[4]
+        val folderRegister = folder.getInstruction<OneRegisterInstruction>().registerA
+        val qualityRegister = quality.getInstruction<OneRegisterInstruction>().registerA
+        method.addInstructions(folder.index + 1, """
+            invoke-static {}, $EXPORT_HOOK_CLASS->getExportAlbum()Ljava/lang/String;
+            move-result-object v$folderRegister
+        """)
+        method.addInstructions(quality.index + 1, """
+            invoke-static {}, $EXPORT_HOOK_CLASS->getJpegQuality()I
+            move-result v$qualityRegister
+        """)
+        method.addInstructions(0, """
+            move-object/from16 v0, p0
+            move-object/from16 v1, p2
+            move-wide/from16 v2, p3
+            invoke-static { v0, v1, v2, v3 }, $EXPORT_HOOK_CLASS->formatGalleryName(Landroid/content/Context;Ljava/lang/String;J)Ljava/lang/String;
+            move-result-object v0
+            move-object/from16 p2, v0
+        """)
+    }
+}
+
+private fun patchModularGalleryExport() {
+    val match = ModularGalleryExportFingerprint.matchAll().single()
+    val bitmap = match.method
+    val (qualitySite, encoderCall) = match.instructionMatches
+    val qualityRegister = qualitySite.getInstruction<OneRegisterInstruction>().registerA
+    if (encoderCall.instruction.registersUsed.getOrNull(1) != qualityRegister) {
+        throw PatchException("Could not verify the modular gallery encoder's JPEG quality register")
+    }
+    val owner = mutableClassDefBy(bitmap.definingClass)
+    fun MutableMethod.stringSites(text: String) = implementation!!.instructions.withIndex().filter {
+        ((it.value as? ReferenceInstruction)?.reference as? StringReference)?.string == text
+    }
+    fun MutableMethod.calls(target: MutableMethod) = implementation!!.instructions.any {
+        (it as? ReferenceInstruction)?.reference == target
+    }
+    val album = owner.methods.single {
+        it.returnType == "Landroid/content/ContentValues;" &&
+            it.parameterTypes == listOf("I", "J", "Ljava/lang/String;", "Ljava/lang/String;") &&
+            listOf("_display_name", "mime_type", "relative_path", "Pictures/NeoFilm", "is_pending").all { key ->
+                it.stringSites(key).size == 1
+            } && bitmap.calls(it)
+    }
+    val albumSite = album.stringSites("Pictures/NeoFilm").single()
+    val folderReg = (albumSite.value as OneRegisterInstruction).registerA
+    album.addInstructions(albumSite.index + 1, """
+        invoke-static {}, $EXPORT_HOOK_CLASS->getExportAlbum()Ljava/lang/String;
+        move-result-object v$folderReg
+    """)
+    bitmap.addInstructions(qualitySite.index + 1, """
+        invoke-static {}, $EXPORT_HOOK_CLASS->getJpegQuality()I
+        move-result v$qualityRegister
+    """)
+    fun nameAtEntry(method: MutableMethod, helper: String) {
+        // p2 is the display stem and p3/p4 the timestamp in all three static exporters.
+        method.addInstructions(0, """
+            invoke-static/range {p2 .. p4}, $EXPORT_HOOK_CLASS->$helper(Ljava/lang/String;J)Ljava/lang/String;
+            move-result-object p2
+        """)
+    }
+    nameAtEntry(bitmap, "galleryStem")
+    fun fileExporter(second: String, tags: List<String>, tail: List<String>) = owner.methods.single {
+        it.parameterTypes == listOf("Landroid/content/Context;", second, "Ljava/lang/String;", "J") + tail &&
+            it.returnType == bitmap.returnType && it.calls(album) && tags.all { tag -> it.stringSites(tag).isNotEmpty() }
+    }
+    nameAtEntry(fileExporter("Ljava/io/File;", listOf(".dng", "image/x-adobe-dng"), listOf("I")), "rawStem")
+    nameAtEntry(fileExporter("Ljava/lang/String;", listOf("sourceUriString", "displayNamePrefix"), emptyList()), "studioStem")
 }

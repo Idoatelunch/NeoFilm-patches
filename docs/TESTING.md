@@ -83,14 +83,16 @@ The host fixtures exercise category registration, all five stock IDs, stable lis
 
 Run `scripts/test-analog.sh` and `scripts/test-color-lab.sh` with JDK 21, then `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`. To regenerate the contact sheet, pass `docs/images/analog-profiles.png` to the Analog test. The host rasterizer exercises production Android draw commands using Java2D. Tests cover migrated legacy intensity, profile defaults, deterministic output, per-effect isolation and zero levels.
 
-On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authentic and Expired film at default and full master strength. Check borders, capture latency, full-size Darkroom previews, randomization and restart persistence. Verify all three update links and status rows. 1.6.6 and reminder classification await original APK analysis. [Review checklist](COMPATIBILITY.md)
+On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authentic and Expired film at default and full master strength. Check borders, capture latency, full-size Darkroom previews, randomization and restart persistence. Verify all three update links and status rows. [Review checklist](COMPATIBILITY.md)
 
 ### Galaxy A35 5G result
 
-The user reported a physical-device pass for all FilmCraft v1.3.0 features exercised on their Samsung Galaxy A35 5G, including the enhanced Analog profiles. This result predates the 50% default change. Host checks cover the new default, reset and preservation of saved 35% and legacy 68% values. Other devices, unreported patch combinations, NeoFilm 1.6.6 and a physical check of the final default remain outside this result.
+The user reported a physical-device pass for the FilmCraft v1.3.0 features exercised on their Samsung Galaxy A35 5G with NeoFilm 1.6.5. They subsequently confirmed that the final 50% Analog default and reset work on the same device. Host checks also cover preservation of saved 35% and legacy 68% values.
 
 ### Build 53 candidate
 
-Antigravity’s baseline matched 42 of 43 fingerprints and validated seven of eight ordinary patches on build 53. The refactored exporter, automatic reminder hook and revised Compose fingerprints require new on-APK checks on both versions. Cloud fixtures exercise stem formatting and sequence consumption, reminder preference reset and timeout selection, target classification and existing photography state. [Mac and device checklist](COMPATIBILITY.md#antigravity-acceptance-checklist)
+Antigravity’s baseline matched 42 of 43 fingerprints and validated seven of eight ordinary patches on build 53. The follow-up branch reproduced the Free-only failure in PR #10 and then applied all eight patches individually and together to the original, Play-signed build 53 XAPK in Morphe Desktop 2.4.0 with `--validate`. The combined APK used all feature patches, including Color Lab. Its package, version and permissions match the stock APK. The Galaxy A35 launch and feature tests remain pending. [Mac and device checklist](COMPATIBILITY.md#antigravity-acceptance-checklist)
+
+The stock and combined output had the same 144 SDK verifier findings for optional Amazon IAP references. JADX comparison of 42 rewritten original classes found no additional errors or type-inference warnings after normalizing generated variable names. The PairIP, Play Billing and RevenueCat classes matched stock in Smali. The subscription class diff contained a single call to observe the existing emitted status.
 
 Reminder fixtures cover the disabled preference, first offer, different version, same-version dismissal, flexible and immediate-only Play updates, availability 3, a started flow, downloaded status, unknown field layout and reset. The Mac audit must confirm both branch destinations and constructor parameter stores in the patched APKs.

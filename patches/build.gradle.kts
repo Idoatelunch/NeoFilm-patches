@@ -20,7 +20,7 @@ group = "dev.filmcraft.patches"
 
 patches {
     about {
-        name = "FilmCraft Custom Patches"
+        name = if (candidate) "FilmCraft Custom Patches (NeoFilm 1.6.6 Testing)" else "FilmCraft Custom Patches"
         description = "Unofficial customization patches for NeoFilm — Vintage Film Camera (compatible with Morphe). Not affiliated with ZERO dev or Morphe."
         source = "https://github.com/Idoatelunch/NeoFilm-patches"
         author = "Independent Contributor"

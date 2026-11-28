@@ -90,15 +90,10 @@ internal object DarkroomOverflowMenuFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
     filters = listOf(
-        string("\$this\$DropdownMenu")
-    ),
-    custom = { method, _ ->
-        val lambda = ProBadgeAndPillLambdaFingerprint.originalClassDef.type
-        method.implementation?.instructions?.any {
-            it.opcode == com.android.tools.smali.dexlib2.Opcode.NEW_INSTANCE &&
-                (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference.toString() == lambda
-        } == true
-    }
+        string("\$this\$DropdownMenu"),
+        literal(-1011766653),
+        literal(1329687813)
+    )
 )
 
 internal object SettingsStorageCardFingerprint : Fingerprint(
@@ -169,7 +164,9 @@ internal object ComposeImageComposableFingerprint : Fingerprint(
     isStatic = true,
     returnType = "V",
     parameters = listOf("L", "Ljava/lang/String;", "L", "L", "L", "F", "L", "L", "I", "I"),
-    custom = { method, _ -> method.parameterTypes.first() == PainterResourceFingerprint.originalMethod.returnType }
+    filters = listOf(
+        literal(1142754848)
+    )
 )
 
 internal object ProBadgeAndPillLambdaFingerprint : Fingerprint(
@@ -178,6 +175,7 @@ internal object ProBadgeAndPillLambdaFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;"),
     filters = listOf(
+        literal(-1570796549),
         resourceLiteral(ResourceType.STRING, "common_pro"),
         resourceLiteral(ResourceType.STRING, "darkroom_menu_import_lut"),
         resourceLiteral(ResourceType.DRAWABLE, "pro"),
