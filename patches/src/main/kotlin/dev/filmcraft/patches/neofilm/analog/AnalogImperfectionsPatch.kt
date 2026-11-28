@@ -12,7 +12,7 @@ import dev.filmcraft.patches.shared.Constants
 @Suppress("unused")
 val analogImperfectionsPatch = patch(
     name = "Analog imperfections",
-    description = "Reuses NeoFilm's bitmap rendering pipeline (prior to frame borders) to add subtle, configurable 35mm organic aging: per-shot emulsion color drift, asymmetric aged-edge patina, subtle vintage optical corner falloff, and resolution-scaled micro-dust/fibers. Patch-time options serve as initial defaults and can be adjusted live in NeoFilm → Settings → FilmCraft.",
+    description = "Adds authentic-looking 35mm aging to photos: Subtle, Authentic and Expired film profiles, emulsion color drift, dust and fibers, edge patina and optical vignette. Each effect has its own strength and toggle; master intensity defaults to 50%. Turn the entire effect off, adjust levels or randomize renders in NeoFilm Settings → FilmCraft → Analog imperfections.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

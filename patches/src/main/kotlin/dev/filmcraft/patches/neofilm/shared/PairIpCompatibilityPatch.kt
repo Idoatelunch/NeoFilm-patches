@@ -29,7 +29,7 @@ private const val LICENSE_STATE = "Lcom/pairip/licensecheck/LicenseClient\$Licen
 
 @Suppress("unused")
 val pairIpCompatibilityPatch = patch(
-    name = "Disable PairIP license check",
+    name = "[REQUIRED] Disable PairIP license check",
     description = "Disables PairIP license and integrity checks for re-signed NeoFilm 1.6.5 installations.",
     default = false,
 ) {

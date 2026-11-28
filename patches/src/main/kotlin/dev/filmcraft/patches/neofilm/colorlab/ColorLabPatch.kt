@@ -13,7 +13,7 @@ import dev.filmcraft.patches.shared.Constants
 @Suppress("unused")
 val colorLabPatch = patch(
     name = "FilmCraft Color Lab",
-    description = "Adds five original film stocks to Camera and Darkroom, with Color Lab controls and three recipe slots in FilmCraft Settings.",
+    description = "Adds five original film looks to the native Camera and Darkroom selectors: Amber Dusk, Rain Glass, Soft Jade, Dune Print and Silver Salt. Adjust strength, warmth and fade and save up to three recipes in NeoFilm Settings → FilmCraft → Color Lab. Turn Color Lab off or hide its native film cards at any time.",
     default = false,
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)

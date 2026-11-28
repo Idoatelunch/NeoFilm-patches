@@ -25,7 +25,7 @@
 > **Rule:** Never hardcode R8 obfuscated names (`y9/i0`, `ca/g0`, `b7/s6`, etc.) in Kotlin patches — always resolve via `Fingerprint` filters and instruction/field introspection. The obfuscated class names below are for `1.6.5` orientation only.
 
 ### Shared Patches (`shared/`)
-- `pairIpCompatibilityPatch` (`shared/PairIpCompatibilityPatch.kt`): Required directly by all seven feature patches. Adapts Doom's standalone patch to the PairIP classes in NeoFilm `1.6.5` (`versionCode` `52`). Targets PairIP's license initialization and callbacks, response validation, signature checks, VM entry points, and repeated-check flag. Method replacement preserves declarations and uses a fresh body with explicit register sizing. Other application methods that call `VMRunner.invoke` retain their original bodies. [Upstream attribution](../NOTICE)
+- `pairIpCompatibilityPatch` (`shared/PairIpCompatibilityPatch.kt`): Required directly by all eight feature patches. Adapts Doom's standalone patch to the PairIP classes in NeoFilm `1.6.5` (`versionCode` `52`). Targets PairIP's license initialization and callbacks, response validation, signature checks, VM entry points, and repeated-check flag. Method replacement preserves declarations and uses a fresh body with explicit register sizing. Other application methods that call `VMRunner.invoke` retain their original bodies. [Upstream attribution](../NOTICE)
 - `neofilmExtensionPatch` (`shared/NeoFilmExtensionPatch.kt`): Bundles `extensions/neofilm.mpe` and hooks `NeoFilmApplication.onCreate` → `NeoFilmPrefs.init(this)`.
 - `settingsActionDispatcherPatch` (`shared/SettingsActionDispatcherPatch.kt`): Resolves Context-capturing `Function0` (`ba.h`) from `SettingsAboutCardFingerprint` and injects sentinel `98` → `FilmCraftSettingsDialog.show` and sentinel `99` → `CameraInfoDialog.show` exactly once so `FilmCraft settings` and `Camera hardware info` never conflict.
 - `FilmCraftConfigHelpers.kt`: Top-level `setFilmCraftConfigBoolean`, `setFilmCraftConfigInt`, `setFilmCraftConfigString` (note: Morphe Patcher 2.5 `execute { ... }` uses context-free `mutableClassDefBy`, not `BytecodePatchContext` receiver).
@@ -71,7 +71,7 @@
 
 ### Color Lab native selector investigation (1.6.5)
 
-Antigravity mapped these targets from stock NeoFilm 1.6.5. The patch uses the named film models and resolves obfuscated methods structurally. Applying the patch and auditing its output on that APK are separate pending checks.
+These targets were mapped from NeoFilm 1.6.5. The patch uses the named film models and resolves obfuscated methods structurally. See the testing report for the current verification status.
 
 | Target | Integration |
 |---|---|

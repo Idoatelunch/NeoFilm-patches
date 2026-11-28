@@ -24,7 +24,7 @@ import dev.filmcraft.patches.shared.Constants
 @Suppress("unused")
 val filmcraftSettingsPatch = patch(
     name = "FilmCraft settings",
-    description = "Adds an in-app NeoFilm → Settings → FilmCraft interface matching NeoFilm's dark charcoal and amber design to configure all installed FilmCraft patches live without repatching.",
+    description = "Adds the FilmCraft card in NeoFilm Settings, with controls for installed customization features, persistent preferences, version information and a FilmCraft-only reset. The eight customization patches are designed to work together. Optional effects and preference switches can be disabled here, and other features can be adjusted without repatching. The settings panel and diagnostics are not themselves on/off effects.",
     default = true
 ) {
     compatibleWith(Constants.COMPATIBILITY_NEOFILM)
