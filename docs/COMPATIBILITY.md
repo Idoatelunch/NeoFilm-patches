@@ -3,7 +3,7 @@
 | Package | Version | Build | Status |
 |---|---|---|---|
 | com.zerodev.neofilm | 1.6.5 | 52 | Supported target. The user verified the final 50% Analog default and reset on the Galaxy A35 5G. |
-| com.zerodev.neofilm | 1.6.6 | 53 | All eight ordinary patches applied to the original XAPK. Device testing pending. |
+| com.zerodev.neofilm | 1.6.6 | 53 | All eight feature patches applied to the original XAPK. Launch verification is blocked pending a licensed test build. |
 
 The weekly **NeoFilm compatibility watch** runs the photography host tests on dev and compares the US Google Play listing with the reviewed target. A version difference or unreadable listing flags the run for review. The scheduled workflow must exist on the default branch. Regional staged rollouts can differ. Reviewers can also run the workflow manually.
 
@@ -17,9 +17,17 @@ The weekly **NeoFilm compatibility watch** runs the photography host tests on de
 
 ## Testing the build 53 candidate
 
-Use the **FilmCraft Custom Patches (NeoFilm 1.6.6 Testing)** patch source with the original Play-signed build 53 XAPK. Locally, use `./gradlew clean buildAndroid checkAndroidApi -PneoFilmCandidate=true --offline --no-daemon` for build 53 and omit the property for build 52. Preserve each output before the next build.
+For offline patch verification, use the **FilmCraft Custom Patches (NeoFilm 1.6.6 Testing)** patch source with the original Play-signed build 53 XAPK. Locally, use `./gradlew clean buildAndroid checkAndroidApi -PneoFilmCandidate=true --offline --no-daemon` for build 53 and omit the property for build 52. Preserve each output before the next build.
 
 PR #7 records rights-holder authorization for the PairIP compatibility change on NeoFilm 1.6.5 and for sharing it in the private repository. The dependency has a build 52 compatibility declaration and execution guard. The build 53 artifact excludes that patch and its dependency. Its Free-only observer reads the Pro status emitted by NeoFilm and leaves the emitted value intact. Runtime acceptance requires a test installation where the normal licensing and entitlement checks succeed. [PR #7](https://github.com/Idoatelunch/NeoFilm-patches/pull/7)
+
+### Licensed launch on the Galaxy A35
+
+The project owner confirmed authorization to test build 53. A licensed build containing the PR #11 fixes is still needed. For the Play Console route, the publisher integrates the fixes into a build from the 1.6.6 source, uploads it to NeoFilm’s internal testing track, and invites the tester’s Play account. Play App Signing signs the APK delivered to the phone. PairIP, Play Billing, RevenueCat and purchase handling operate normally during the test. [Internal testing](https://support.google.com/googleplay/android-developer/answer/9845334) · [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756)
+
+Play requires a new upload to use an unused version code. If the publisher makes a new test build from the build 53 source, record its actual version code and the FilmCraft commit. Its result applies to the tested artifact. [Android versioning](https://developer.android.com/studio/publish/versioning)
+
+Record the install channel, version code and device OS. Confirm the app opens to the camera with FilmCraft available on the first launch and again after a force-stop. Record the exact prompt or crash if access stops before the camera opens. PR #11 stays in draft and build 53 stays a testing candidate pending a successful licensed launch.
 
 ### Changes required for build 53
 
