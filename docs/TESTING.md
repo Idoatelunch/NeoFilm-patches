@@ -14,6 +14,6 @@ Target: NeoFilm 1.6.5 (build 52).
 | Purchase and Restore Purchases behavior | Not fully verified |
 | Other devices and performance measurements | Not fully verified |
 
-[CI results for the candidate tested by the maintainer](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46162943221). Candidate commit: `333106e`.
+[CI results for the candidate tested by the maintainer](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46162943221). The history rewrite preserved the source tree. [CI after history rewrite](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46166186448) also passed, including private catalog validation.
 
 Compilation and host tests do not establish runtime compatibility. NeoFilm 1.6.6 is not supported by this release.
