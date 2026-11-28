@@ -1,55 +1,34 @@
-# Installation Guide — FilmCraft Custom Patches v1.1.0 (Non-Root)
+# FilmCraft v1.3.0 — Installation and data protection
 
-See also `delivery-v1.1.0/INSTALLATION_GUIDE.md` in the v1.1.0 delivery bundle for exact SHA-256 checksums matching your build, and [docs/USER_GUIDE.md](USER_GUIDE.md) for in-app navigation and feature instructions.
+**Release status:** Private release candidate for NeoFilm 1.6.5 (versionCode 52). No public release or update feed has been published. These notes describe prerequisites and acceptance criteria, not a public download or activation workflow.
 
-## Unreleased One-Bundle Workflow
+## Before testing
 
-For authorized testing with a build from the integration branch, load its FilmCraft `.mpp` as the only patch source. Select any of the seven features using the unmodified NeoFilm `1.6.5` `.xapk` (version code `52`). Morphe adds `Disable PairIP license check` automatically. Use the unreleased `patches-1.2.0.mpp` and record its build SHA-256. [Mac mini validation checklist](PAIRIP_VALIDATION.md)
+- Confirm that the NeoFilm package is `com.zerodev.neofilm` and the version is 1.6.5 (52).
+- Use an authorized test environment and the exact candidate under review. NeoFilm 1.6.6 and other versions are outside this release's scope.
+- Export important photos, unfinished edits and recipes before changing installations. Do not assume that app-private data survives uninstall.
+- Android requires the same signing identity for an in-place upgrade. A differently signed installation may require uninstalling the existing app; this can remove app data.
+- Keep signing keys and credentials private. Never include them in a release or issue attachment.
 
-The remaining steps describe the delivered v1.1.0 bundle.
+## Acceptance checks
 
-## Prerequisites & Warnings
+1. Record candidate identity, NeoFilm version, device/Android version and installation type.
+2. Verify an authorized clean installation starts and opens the camera.
+3. Verify an in-place same-key upgrade preserves existing photos, recipes and settings.
+4. Check camera capture, Darkroom and export, Free-only mode alongside Color Lab, Analog controls and the 50% reset default.
+5. Record the observed status of legitimate purchases and Restore Purchases. Re-signing may prevent Google Play Billing from functioning; do not promise that purchases transfer.
+6. Verify the app reopens after force-stop.
 
-1. **Signing Conflict & Data Backup:**
-   - Re-signed APKs cannot update a Google Play installation of NeoFilm in place.
-   - Upgrading from a previous Morphe-patched v1.0.0 build signed with the **same** Morphe Manager keystore usually works in place, while switching between a locally signed test APK and a Morphe Manager APK requires uninstalling first.
-   - **Always back up custom film recipes and export any unfinished Film Roll / Studio images first.** Photos already exported to `Pictures/NeoFilm` (or your custom album) stay in your Gallery when uninstalling.
-2. **Compatibility with Doom's Third-Party Morphe Patches:**
-   - FilmCraft v1.1.0 preserves NeoFilm's purchase entitlement verification and leaves Google Play PairIP (`com.pairip.*`) completely untouched.
-   - If your Galaxy A35 setup uses Doom's separate third-party Morphe bundle alongside FilmCraft, keep them as separate `.mpp` sources in Morphe Manager and select compatible patches from each bundle on the same unmodified NeoFilm `1.6.5` `.xapk`.
-   - Do not apply two different patches from separate bundles that target the exact same Settings card or MediaStore exporter (`pa.a.u`).
-3. **One UI Auto Blocker / Sideloading Permissions:**
-   - Ensure installation from unknown sources is permitted for Morphe Manager (or My Files) and review Samsung **Auto Blocker** settings if installation is blocked.
+The owner reports the same-key upgrade passed and the 50% reset works on a Galaxy A35 5G. Exact final-bundle clean-install evidence remains outstanding.
 
----
+## Using FilmCraft
 
-## Recommended Workflow: Patch On-Device with Morphe Manager
+The eight feature controls are described in the [user guide](USER_GUIDE.md). Open **NeoFilm → Settings → FilmCraft** to configure installed features, and **Updates & Compatibility** to see version information.
 
-1. Download `patches-1.1.0.mpp` (and the unmodified NeoFilm `1.6.5` `.xapk` if not already on your phone).
-2. Open **Morphe Manager** → load `patches-1.1.0.mpp` as a local patch bundle (keep any third-party bundle separate if you use one).
-3. Choose **Patch app → Storage** and select the unmodified NeoFilm `1.6.5` `.xapk`.
-4. Select any combination of the **7 FilmCraft patches** (all enabled by default):
-   - **FilmCraft settings** (enables `NeoFilm → Settings → FilmCraft` so you can tune every installed patch live in-app!)
-   - **Free-only mode** (optional; 8 per-area decluttering options enabled by default)
-   - **Customize camera feedback**
-   - **Custom export filenames**
-   - **Remember camera preferences**
-   - **Camera hardware info**
-   - **Analog imperfections**
-5. Optionally customize Morphe patch-time options — these become your **initial defaults** (and reset targets) inside `NeoFilm → Settings → FilmCraft`.
-6. Run **Patch** in Morphe Manager and install the resulting APK (uninstalling Play-signed NeoFilm first if switching signatures).
-7. Open **NeoFilm → Settings → FILMCRAFT → ◈ FilmCraft** to customize settings anytime without repatching.
+## Returning to the original app
 
----
+Back up anything stored in the app, then follow NeoFilm's official installation and support guidance. A change of signing identity can require uninstalling the current installation.
 
-## Alternative Workflow: Locally Patched Test APK
+## Distribution
 
-1. Download `neofilm-1.6.5-v1.1.0-patched-test.apk` (pre-patched with all 7 FilmCraft v1.1.0 patches at default options; does **not** include any third-party bundles).
-2. Verify its SHA-256 against `CHECKSUMS.sha256`.
-3. Back up & uninstall any differently signed NeoFilm installation, then install the test APK.
-
----
-
-## Returning to Stock NeoFilm
-
-Export any photos/recipes you want to preserve, uninstall the patched app, and reinstall **NeoFilm — Vintage Film Camera** from the Google Play Store.
+Do not redistribute NeoFilm APK/XAPK files, private signing keys, or other proprietary test artifacts. Publication is subject to the scope of rights-holder authorization and the [release readiness review](RELEASE_READINESS.md).

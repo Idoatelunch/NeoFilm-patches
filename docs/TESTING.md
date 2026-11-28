@@ -83,8 +83,10 @@ The host fixtures exercise category registration, all five stock IDs, stable lis
 
 Run `scripts/test-analog.sh` and `scripts/test-color-lab.sh` with JDK 21, then `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`. To regenerate the contact sheet, pass `docs/images/analog-profiles.png` to the Analog test. The host rasterizer exercises production Android draw commands using Java2D. Tests cover migrated legacy intensity, profile defaults, deterministic output, per-effect isolation and zero levels.
 
-On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authentic and Expired film at default and full master strength. Check borders, capture latency, full-size Darkroom previews, randomization and restart persistence. Verify all three update links and status rows. 1.6.6 and reminder classification await original APK analysis. [Review checklist](COMPATIBILITY.md)
+On the device compare Subtle with v1.2.0 using a fixed shot, then evaluate Authentic and Expired film at default and full master strength. Check borders, capture latency, full-size Darkroom previews, randomization and restart persistence. Verify all three update links and status rows. NeoFilm 1.6.6 and reminder changes are outside this release scope. [Review checklist](COMPATIBILITY.md)
 
 ### Galaxy A35 5G result
 
-The user reported a physical-device pass for all FilmCraft v1.3.0 features exercised on their Samsung Galaxy A35 5G, including the enhanced Analog profiles. This result predates the 50% default change. Host checks cover the new default, reset and preservation of saved 35% and legacy 68% values. Other devices, unreported patch combinations, NeoFilm 1.6.6 and a physical check of the final default remain outside this result.
+The owner reported a physical-device pass for the FilmCraft v1.3.0 features exercised on a Samsung Galaxy A35 5G, including enhanced Analog profiles. On 2026-11-28 the owner also confirmed that the final 50% default and reset work, and that an in-place same-key upgrade preserves existing data and settings. These are owner-reported results, not an independently reproduced full-device matrix.
+
+Stable source: `0ef7b89`. [CI run](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46042088715). CI verifies compilation, host tests and API 26 compatibility, not APK startup or Play Billing. The exact final candidate clean-install result, detailed purchase behavior and cross-device performance remain unverified. NeoFilm 1.6.6 is outside the v1.3.0 release scope.

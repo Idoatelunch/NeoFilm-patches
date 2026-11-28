@@ -10,11 +10,13 @@
 
 - **Target App:** NeoFilm — Vintage Film Camera (`com.zerodev.neofilm` v`1.6.5`, `versionCode` `52`, Play-signed `.xapk`)
 - **Active Integration Branch:** `dev` (do **not** make repo public or publish releases without explicit user approval)
-- **Current Development Version:** `1.2.0` (unreleased) (`gradle.properties`, tracked without secrets)
+- **Current Development Version:** `1.3.0` (release candidate, unpublished) (`gradle.properties`, tracked without secrets)
 - **Namespaces / Branding:** `FilmCraft Custom Patches`, Gradle group `dev.filmcraft.patches`, Android extension namespace `dev.filmcraft.extension`, extension archive `extensions/neofilm.mpe`.
 - **Key Docs to Read First:** `PROJECT_STATUS.md`, `docs/HOOK_MAP.md`, `docs/TESTING.md`, `docs/USER_GUIDE.md`, and `docs/CODEX_CLOUD_HANDOFF.md`.
 
 ---
+
+Release scope: NeoFilm 1.6.5 build 52 only. PRs #10 and #11 are deferred. See `docs/RELEASE_READINESS.md`; keep this repository private and do not publish without review and confirmed public distribution permissions.
 
 ## 2. Environment Commands
 
@@ -27,18 +29,18 @@
 - **Limitations in Cloud:** The proprietary NeoFilm `.xapk` and `work/decompiled/` are intentionally excluded from Git. Consult `docs/HOOK_MAP.md` and `docs/APK_ANALYSIS.md` for verified NeoFilm `1.6.5` hook points, and clearly state in your PR/reply that on-APK Morphe patching + JADX verification must still be run on the Mac mini before device testing.
 
 ### Local Mac mini M1 (Antigravity)
-- **Repo Path:** `/Users/ido/Developer/neofilm-patches/`
-- **Toolchain (`/Users/ido/Developer/tools/env.sh`):**
-  - JDK 21: `/Users/ido/Developer/tools/jdk-21/Contents/Home`
-  - Android SDK: `/Users/ido/Library/Android/sdk` (`platforms;android-36`, `build-tools;36.1.0`)
-  - Analysis: `/Users/ido/Developer/tools/bin/jadx` (1.5.7), `/Users/ido/Developer/tools/bin/apktool` (3.0.3)
-  - Patching: `/Users/ido/Developer/tools/bin/morphe` (Desktop CLI v2.3.0)
+- **Repo Path:** `$HOME/Developer/neofilm-patches/`
+- **Toolchain (`$HOME/Developer/tools/env.sh`):**
+  - JDK 21: `$HOME/Developer/tools/jdk-21/Contents/Home`
+  - Android SDK: `$HOME/Library/Android/sdk` (`platforms;android-36`, `build-tools;36.1.0`)
+  - Analysis: `$HOME/Developer/tools/bin/jadx` (1.5.7), `$HOME/Developer/tools/bin/apktool` (3.0.3)
+  - Patching: `$HOME/Developer/tools/bin/morphe` (Desktop CLI v2.3.0)
   - Local Maven: `morphe-patches-gradle-plugin:2.1.2` and `morphe-patcher:2.5.0` installed in `~/.m2/repository` (`mavenLocal()` ahead of `GitHubPackages` in `settings.gradle.kts`).
 - **Full Mac Verification Pipeline (run before every delivery):**
-  1. `JAVA_HOME=/Users/ido/Developer/tools/jdk-21/Contents/Home ./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`
-  2. `/Users/ido/Developer/tools/bin/morphe list-patches --patches patches/build/libs/patches-<ver>.mpp -d -p -v -o -i`
+  1. `JAVA_HOME=$HOME/Developer/tools/jdk-21/Contents/Home ./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`
+  2. `$HOME/Developer/tools/bin/morphe list-patches --patches patches/build/libs/patches-<ver>.mpp -d -p -v -o -i`
   3. Solo `--exclusive -e "<Patch>" --validate` for every patch, plus combined default, custom non-default options, and partial subset builds
-  4. `--verify-with-sdk /Users/ido/Library/Android/sdk` (confirm **0** non-Amazon issues)
+  4. `--verify-with-sdk $HOME/Library/Android/sdk` (confirm **0** non-Amazon issues)
   5. `apksigner verify --verbose` + `aapt2 dump permissions` diff (0 lines)
   6. Targeted `jadx` audit of every modified class checking specifically for **zero new `Type inference failed` or `JADX ERROR` warnings** (catches ART `VerifyError` bugs before device install).
 

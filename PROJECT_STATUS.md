@@ -8,9 +8,9 @@
 
 ---
 
-## v1.3.0 beta preparation
+## v1.3.0 release preparation
 
-Based on cumulative dev at `d214dd2`, including both PR #7 and the native Color Lab from PR #8. Host tests and the clean offline build/API 26 check passed for the enhanced Analog renderer and settings. The user reported a Galaxy A35 5G pass for all exercised features, including enhanced Analog profiles. The final 50% default and reset are covered by host tests and await device validation. NeoFilm 1.6.6 and optional reminder suppression await the original APK and a verified decision point. [Compatibility investigation](docs/COMPATIBILITY.md)
+The stable candidate is `0ef7b89` (NeoFilm 1.6.5 build 52 only). CI build, host tests and API 26 passed. The owner reports a Galaxy A35 5G feature pass, successful 50% Analog default/reset, and a same-key upgrade preserving data and settings. Exact final-bundle clean installation and public distribution scope remain outstanding. PR #10 and PR #11 contain separate, unsupported 1.6.6 work and must remain untouched for this release. [Release readiness](docs/RELEASE_READINESS.md).
 
 ## Summary of Completed Work
 
@@ -48,7 +48,7 @@ Based on cumulative dev at `d214dd2`, including both PR #7 and the native Color 
 - PR #8 now targets both native film pickers, with a dedicated FilmCraft mood, five original stock cards and native LUT rendering. Settings and saved recipes use the same controls. [User guide](docs/USER_GUIDE.md#filmcraft-color-lab)
 - Antigravity confirmed the enum, resource lookup, neutral baseline and CPU/GPU cube layout in stock 1.6.5. The offline build, API 26 check, bundle inspection and repeatable host fixtures passed. Mac patch application, patched-APK audit, device synchronization, preview fidelity and performance remain pending. [Validation checklist](docs/TESTING.md#filmcraft-color-lab-unreleased)
 
-## Future Roadmap Candidates
+## Deferred roadmap (not part of v1.3.0)
 
 - Optional **Free-only mode** toggle to hide the non-functional **Restore Purchases** row on re-signed non-root builds.
 - **Custom film recipe backup / export / import** (so users do not lose custom recipes when reinstalling re-signed APKs).
