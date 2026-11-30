@@ -5,6 +5,8 @@ on:
     branches:
       - dev
       - main
+      - 'dev/**'
+      - 'feat/**'
       - 'codex/**'
   pull_request:
     branches:
@@ -42,6 +44,12 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew buildAndroid checkAndroidApi --no-daemon
+
+      - name: Build dual-target ordinary candidate & run AnimalSniffer API 26 check
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :patches:buildAndroid :patches:checkAndroidApi -PneoFilmCandidate=true --no-daemon
 
       - name: Verify generated patch catalog (review only)
         env:

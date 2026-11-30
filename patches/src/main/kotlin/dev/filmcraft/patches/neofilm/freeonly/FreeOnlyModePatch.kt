@@ -21,8 +21,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
-import dev.filmcraft.patches.shared.Constants
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
 
 private const val FREE_ONLY_HOOK_CLASS = "Ldev/filmcraft/extension/neofilm/FreeOnlyModeHook;"
 
@@ -32,8 +32,8 @@ val freeOnlyModePatch = patch(
     description = "Declutters unavailable Pro/VIP interface elements for free users: promotional popups, upgrade banners, locked film stocks, unavailable Recipe Lab and Darkroom controls, upgrade buttons, premium badges and empty spaces. Eight options and a master switch are available in NeoFilm Settings → FilmCraft → Free-only mode; reopen or restart as needed. Does not grant paid features and retains Restore Purchases.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, neofilmExtensionPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(neofilmExtensionPatch))
 
     val hideProPopups by booleanOption(
         key = "hideProPopups",

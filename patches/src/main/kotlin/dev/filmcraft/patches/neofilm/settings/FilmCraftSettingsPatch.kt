@@ -18,8 +18,8 @@ import dev.filmcraft.patches.neofilm.shared.SettingsAboutCardFingerprint
 import dev.filmcraft.patches.neofilm.shared.resolveSettingsActionHandles
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
 import dev.filmcraft.patches.neofilm.shared.settingsActionDispatcherPatch
-import dev.filmcraft.patches.neofilm.shared.pairIpCompatibilityPatch
-import dev.filmcraft.patches.shared.Constants
+import dev.filmcraft.patches.neofilm.shared.featureCompatibility
+import dev.filmcraft.patches.neofilm.shared.featureDependencies
 
 @Suppress("unused")
 val filmcraftSettingsPatch = patch(
@@ -27,10 +27,11 @@ val filmcraftSettingsPatch = patch(
     description = "Adds the FilmCraft card in NeoFilm Settings, with controls for installed customization features, persistent preferences, version information and a FilmCraft-only reset. The eight customization patches are designed to work together. Optional effects and preference switches can be disabled here, and other features can be adjusted without repatching. The settings panel and diagnostics are not themselves on/off effects.",
     default = true
 ) {
-    compatibleWith(Constants.COMPATIBILITY_NEOFILM)
-    dependsOn(pairIpCompatibilityPatch, settingsActionDispatcherPatch)
+    compatibleWith(featureCompatibility)
+    dependsOn(*featureDependencies(settingsActionDispatcherPatch))
 
     execute {
+        installUpdateReminder()
         setFilmCraftConfigBoolean("isSettingsPatchInstalled", true)
 
         val handles = resolveSettingsActionHandles()

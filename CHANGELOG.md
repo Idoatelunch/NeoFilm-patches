@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — v1.3.5 (in development)
+
+Working toward dual NeoFilm `1.6.5` (build 52) and `1.6.6` (build 53) compatibility for FilmCraft's eight ordinary photography and customization features:
+
+- **Custom export filenames (`1.6.5` + `1.6.6`):** Auto-detects `1.6.5`'s monolithic `CentralGalleryExportFingerprint` (`pa.a.u`) vs. `1.6.6`'s modular `ModularGalleryExportFingerprint` (`pa.a.E`, shared album builder `pa.a.f`, RAW `pa.a.k`, and Studio `pa.a.l`) at patch time so one patch bundle supports both app versions.
+- **Customize camera feedback:** Replaces `MechanicalHapticHelperFingerprint` method body cleanly via `MutableMethod` so legacy `try/catch` blocks cannot linger after the early return (`1.6.5` and `1.6.6`).
+- **Updates & Compatibility settings:** Adds runtime version/target status reporting (`Target`) and an opt-in **Remind once per version** toggle (`UpdateReminder`) that suppresses repeat optional reminders after tapping **Later** while preserving immediate/required Play Core flows, downloads, and pending installs.
+- **Compatibility & scope boundary:** All eight ordinary photography patches remain valid on both `1.6.5` (52) and `1.6.6` (53) in static Morphe/SDK/JADX checks. The build-52 PairIP startup compatibility dependency remains restricted to NeoFilm `1.6.5` and was not modified or ported to `1.6.6`.
+- **Internal patch visibility review:** Documented technical evaluation of the Morphe maintainer's feedback on unnamed internal patches and dependency handling in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
+
 ## FilmCraft 1.3.0
 
 Initial planned public version, targeting NeoFilm 1.6.5 (build 52).

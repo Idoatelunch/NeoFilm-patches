@@ -54,10 +54,11 @@
 | Camera Top-Bar Pro Slot + Divider (`b7/s6.c`) | `CameraTopBarProSettingsPillFingerprint` | Collapses `"proSlotAnimation"` width (`40.dp` → `0.dp`) via `resolveTopBarProSlotWidth` (keeping `40.dp` register untouched for Settings gear) and skips the `1.dp` vertical divider `Lr0/o;->a`. |
 
 ### Patches 3–7 (Upgraded from v1.0.0)
-- `Customize camera feedback` (`feedback/`): Hooks `SoundManagerImpl` (`playShutterSound`, `previewShutterSound`, `playReloadSound`) and haptic helper (`pa/a.n`) using live `CameraFeedbackHook` getters.
-- `Custom export filenames` (`export/`): Hooks gallery saver (`pa/a.u`), RAW DNG (`CameraManagerImpl$saveDngToMediaStore$2`), `CameraManagerImpl.takePhoto`, and Collage saver (`b1/j`) for live template, `getExportAlbum()`, and `getJpegQuality()`.
+- `Customize camera feedback` (`feedback/`): Hooks `SoundManagerImpl` (`playShutterSound`, `previewShutterSound`, `playReloadSound`) and replaces `MechanicalHapticHelperFingerprint` (`pa/a.n` on `1.6.5`, `pa/a.u` on `1.6.6`) with a fresh 1-register `MutableMethod` invoking `CameraFeedbackHook.performLiveHaptic(View)` so legacy `try/catch` tables do not linger.
+- `Custom export filenames` (`export/`): Hooks `1.6.5` monolithic `CentralGalleryExportFingerprint` (`pa/a.u`) or auto-detects `1.6.6` `ModularGalleryExportFingerprint` (`pa/a.E`, shared `ContentValues` album helper `pa/a.f`, RAW DNG `pa/a.k` → `rawStem`, Studio `pa/a.l` → `studioStem`) via `ExportFilenameHook`, plus `CameraManagerImpl$saveDngToMediaStore$2`, `CameraManagerImpl.takePhoto`, and Collage saver (`b1/j`).
 - `Remember camera preferences` (`preferences/`): Hooks camera UI state (`s9/n1`) and `SettingsRepositoryImpl$resetAllSettings$2` via `CameraPrefsHook`.
 - `Camera hardware info` (`camerainfo/`): Hooks Settings → About → VERSION (`y9/h0.invoke`) with `CameraInfoDialog.formatVersionSubtitle` and `ba.h` sentinel `99`.
+- `FilmCraft settings` (`settings/`): Also installs `UpdateReminder.kt` on `AppUpdateService$checkForUpdatesIfNeeded$1.invokeSuspend`, rewriting obfuscated `PlayUpdateInfo` field names into `FilmCraftConfig` so `UpdateReminder.skip` suppresses repeat optional reminders only when `fc_remind_once` is enabled and no immediate/in-progress Play flow exists.
 - Analog imperfections uses one pre-border hook per render branch. Color Lab registers native stock LUTs earlier in the pipeline.
 
 ---

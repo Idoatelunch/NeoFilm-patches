@@ -86,9 +86,37 @@ public final class ExportFilenameHook {
     }
 
     /**
-     * Formats displayNamePrefix entering pa.a.u (Camera film, Pro capture, Darkroom, Studio Export).
-     * Returns a stem without extension (pa.a.u appends ".jpg" cleanly).
+     * Formats displayNamePrefix entering pa.a.u (Camera film, Pro capture, Darkroom, Studio Export)
+     * or the modular 1.6.6 exporters (pa.a.E, pa.a.k, pa.a.l).
+     * Returns a stem without extension (exporters append ".jpg" / ".dng" cleanly).
      */
+    public static String galleryStem(String prefix, long timestamp) {
+        return formatGalleryName(null, prefix, timestamp);
+    }
+
+    public static String rawStem(String prefix, long timestamp) {
+        return fileStem(prefix, timestamp, "RAW");
+    }
+
+    public static String studioStem(String prefix, long timestamp) {
+        return fileStem(prefix, timestamp, "EXPORT");
+    }
+
+    private static String fileStem(String prefix, long timestamp, String source) {
+        try {
+            return buildFilename(
+                NeoFilmPrefs.getAppContext(),
+                prefix,
+                source,
+                timestamp > 0L ? timestamp : System.currentTimeMillis(),
+                false,
+                ""
+            );
+        } catch (RuntimeException unavailable) {
+            return prefix;
+        }
+    }
+
     public static String formatGalleryName(Context context, String originalPrefix, long timestampMs) {
         try {
             if (context != null) {

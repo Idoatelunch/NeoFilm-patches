@@ -1,6 +1,6 @@
-# FilmCraft v1.3.0 testing
+# FilmCraft testing
 
-Target: NeoFilm 1.6.5 (build 52).
+## Released baseline — FilmCraft v1.3.0 (NeoFilm 1.6.5, build 52)
 
 | Check | Result |
 |---|---|
@@ -14,6 +14,52 @@ Target: NeoFilm 1.6.5 (build 52).
 | Purchase and Restore Purchases behavior | Not fully verified |
 | Other devices and performance measurements | Not fully verified |
 
-[CI results for the candidate tested by the maintainer](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46162943221). The history rewrite preserved the source tree. [CI after history rewrite](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46166186448) also passed, including private catalog validation.
+[CI results for the candidate tested by the maintainer](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46162943221). [CI after history rewrite](https://github.com/Idoatelunch/NeoFilm-patches/actions/runs/46166186448) also passed.
 
-Compilation and host tests do not establish runtime compatibility. NeoFilm 1.6.6 is not supported by this release.
+---
+
+## Development target — FilmCraft v1.3.5-dev (NeoFilm 1.6.5 build 52 + NeoFilm 1.6.6 build 53)
+
+### Automated host & static checks
+
+- `./scripts/test-color-lab.sh`: Runs `ColorLabTest`, `PrefsTest`, `NativeCubeTest`, `NativeSelectionTest`, and `CompatibilityTest` (`ExportFilenameHook`, `UpdateReminder`, `FilmCraftConfig.Target`).
+- `./scripts/test-analog.sh`: Runs the synthetic Analog rendering test suite.
+- `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`: Builds the standard `1.6.5` `.mpp` bundle and verifies Android API 26 compatibility via AnimalSniffer.
+- `./gradlew :patches:buildAndroid :patches:checkAndroidApi -PneoFilmCandidate=true --offline --no-daemon`: Builds the dual-target ordinary `.mpp` bundle (`1.6.5` build `52` + `1.6.6` build `53`, excluding `PairIpCompatibilityPatch.kt`) and verifies Android API 26 compatibility.
+- Local Morphe (`validate=true`) + Android SDK 36 `SdkDexVerifier` + JADX audits are run against unmodified stock NeoFilm `1.6.5` and unmodified stock NeoFilm `1.6.6` APKs. Compilation and host checks do **not** replace physical-device testing.
+
+### Device-testing checklist (required before releasing v1.3.5)
+
+Note: On NeoFilm `1.6.6` (build `53`), the build-52 PairIP patch is excluded, so launch testing on build `53` requires an authorized/licensed test setup (for example Play Console internal testing or stock signature alignment). Run the regression checks below on `1.6.5` first, then run the full ordinary-feature suite on `1.6.6`:
+
+#### 1. Preflight & Installation
+- [ ] Record device model, Android OS version, Morphe version, commit SHA, target NeoFilm version/build, and SHA-256 of the base APK/XAPK and patched output.
+- [ ] Verify clean cold launch reaches the Camera viewfinder, then force-stop and reopen to confirm clean second launch without startup crash or unexpected license prompt.
+- [ ] Confirm **Settings → FilmCraft → Updates & Compatibility** displays accurate **Installed NeoFilm**, **FilmCraft version**, supported/candidate rows, and **Compatibility** status (`Supported` on `1.6.5 (52)`, `Testing candidate` on `1.6.6 (53)`).
+
+#### 2. Custom export filenames (`1.6.5` regression + `1.6.6` modular exporter)
+- [ ] Set a template using `{source}_{preset}_{date}_{time}_{seq}` (e.g., verify sequence counter increments once per export).
+- [ ] Capture standard Camera JPEG (`1.6.6`: `pa.a.E` / `galleryStem`), Pro/RAW DNG (`1.6.6`: `pa.a.k` / `rawStem`), Darkroom export, Studio export (`1.6.6`: `pa.a.l` / `studioStem`), and Collage export.
+- [ ] Verify MediaStore album (`Pictures/` vs `DCIM/`), single `.jpg`/`.dng` file extension (no double `.jpg.jpg` / `.dng.dng`), JPEG quality changes (compare size at 75% vs 100% on bitmap paths), and preserved EXIF/GPS metadata.
+
+#### 3. Customize camera feedback (updated haptic replacement)
+- [ ] Adjust shutter volume (`0%`, `50%`, `100%`) and pitch (`50%`–`150%`); capture photos and verify audio changes on next shot.
+- [ ] Toggle film-roll reload sound mute on/off and test film switch.
+- [ ] Switch haptic style (`Default`, `Light`, `Heavy`, `Off`) and press shutter — confirm no `VerifyError` / crash from the replaced `MutableMethod` helper on both `1.6.5` and `1.6.6`.
+
+#### 4. Analog imperfections & Native FilmCraft Color Lab
+- [ ] Test all 3 Analog profiles (`Subtle`, `Authentic`, `Expired`), the `50%` default intensity, live sub-toggles, and small thumbnail skip behavior.
+- [ ] Capture through Camera fast matrix, OpenGL GPU shader, and CPU/Darkroom render paths; confirm Analog runs cleanly before borders without artifacts.
+- [ ] Enable Color Lab, browse the **FilmCraft** mood tab in both Camera and Darkroom selectors, verify all 5 looks (`Amber Dusk`, `Rain Glass`, `Soft Jade`, `Dune Print`, `Silver Salt`), adjust strength/warmth/fade, save/recall all 3 recipe slots, and verify darkroom/camera exports render the selected LUT.
+
+#### 5. Updates & Compatibility (**Remind once per version**)
+- [ ] With **Remind once per version** OFF: confirm stock optional reminder dismissal re-prompts after the 24-hour snooze window expires.
+- [ ] With **Remind once per version** ON: tap **Later** on an optional/flexible reminder, advance system time > 24 hours, resume app, and confirm the same `dismissKey` does not re-appear.
+- [ ] Confirm changing `dismissKey` (newer version), tapping manual **Check for Updates**, or a Play Core immediate/in-progress/downloaded update still surfaces normally.
+- [ ] Verify **Reset FilmCraft settings** resets `fc_remind_once` back to `false` along with other FilmCraft toggles without deleting saved recipes or exported photos.
+
+#### 6. Free-only mode, Camera preferences, Hardware info & Entitlements
+- [ ] Toggle Free-only mode options and verify Pro/VIP clutter is hidden across Camera, Film Selector, Recipe Lab, Darkroom, Studio, and Settings while **Restore Purchases** remains accessible and real paid entitlements are never spoofed.
+- [ ] Test zoom + flash persistence across force-stop/relaunch and confirm NeoFilm's **Reset All Settings** clears remembered camera preferences.
+- [ ] Open **Camera hardware info** (from both **FilmCraft Settings** and **About → VERSION**), verify sensor/lens/RAW/ISO/Extensions readouts, and test **Copy report**.
+- [ ] Test **Purchases / Restore Purchases** and same-key in-place upgrade over `v1.3.0` to ensure existing user settings and FilmCraft recipes are preserved.
