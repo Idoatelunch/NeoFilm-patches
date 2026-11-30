@@ -197,6 +197,16 @@ public final class ExportFilenameHook {
             if (!result.toLowerCase(Locale.ROOT).endsWith(extension.toLowerCase(Locale.ROOT))) {
                 result = result + extension;
             }
+        } else {
+            String lower = result.toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".jpeg")) {
+                result = result.substring(0, result.length() - 5);
+            } else if (lower.endsWith(".jpg") || lower.endsWith(".dng")) {
+                result = result.substring(0, result.length() - 4);
+            }
+            if (result.isEmpty()) {
+                return fallback;
+            }
         }
         return result;
     }

@@ -24,8 +24,8 @@
 
 - `./scripts/test-color-lab.sh`: Runs `ColorLabTest`, `PrefsTest`, `NativeCubeTest`, `NativeSelectionTest`, and `CompatibilityTest` (`ExportFilenameHook`, `UpdateReminder`, `FilmCraftConfig.Target`).
 - `./scripts/test-analog.sh`: Runs the synthetic Analog rendering test suite.
-- `./gradlew clean buildAndroid checkAndroidApi --offline --no-daemon`: Builds the standard `1.6.5` `.mpp` bundle and verifies Android API 26 compatibility via AnimalSniffer.
-- `./gradlew :patches:buildAndroid :patches:checkAndroidApi -PneoFilmCandidate=true --offline --no-daemon`: Builds the dual-target ordinary `.mpp` bundle (`1.6.5` build `52` + `1.6.6` build `53`, excluding `PairIpCompatibilityPatch.kt`) and verifies Android API 26 compatibility.
+- `./gradlew clean buildAndroid checkAndroidApi :patches:generatePatchesList --offline --no-daemon`: Builds the `stable` `1.6.5` `.mpp` bundle, verifies Android API 26 compatibility via AnimalSniffer, validates `classes.dex`, and preserves `delivery/<version>/filmcraft-<version>-stable.mpp` and `patches-list-stable.json` alongside root `patches-list.json`.
+- `./gradlew :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList -PneoFilmCandidate=true --offline --no-daemon`: Builds the isolated `candidate` bundle in `patches/build-candidate` (targeting `1.6.5` build `52` + `1.6.6` build `53`, excluding `PairIpCompatibilityPatch.kt`), verifies Android API 26 compatibility and `classes.dex`, and preserves `delivery/<version>/filmcraft-<version>-candidate.mpp` and `patches-list-candidate.json` without overwriting the `stable` bundle (or being overwritten by later `stable` builds). `sourcesJar` and `javadocJar` output `.jar` archives rather than `.mpp`.
 - Local Morphe (`validate=true`) + Android SDK 36 `SdkDexVerifier` + JADX audits are run against unmodified stock NeoFilm `1.6.5` and unmodified stock NeoFilm `1.6.6` APKs. Compilation and host checks do **not** replace physical-device testing.
 
 ### Device-testing checklist (required before releasing v1.3.5)

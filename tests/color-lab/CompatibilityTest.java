@@ -33,6 +33,13 @@ public class CompatibilityTest {
         assert ExportFilenameHook.galleryStem("Darkroom", 17).equals("DARKROOM_17_0001");
         assert ExportFilenameHook.rawStem("capture", 18).equals("RAW_18_0002");
         assert ExportFilenameHook.studioStem("frame", 19).equals("EXPORT_19_0003");
+        NeoFilmPrefs.setExportTemplate(ctx, "{source}_{ts}_{seq}.jpg");
+        assert ExportFilenameHook.galleryStem("Darkroom", 20).equals("DARKROOM_20_0004");
+        NeoFilmPrefs.setExportTemplate(ctx, "{source}_{ts}_{seq}.dng");
+        assert ExportFilenameHook.rawStem("capture", 21).equals("RAW_21_0005");
+        NeoFilmPrefs.setExportTemplate(ctx, "{source}_{ts}_{seq}.JPEG");
+        assert ExportFilenameHook.studioStem("frame", 22).equals("EXPORT_22_0006");
+        NeoFilmPrefs.setExportTemplate(ctx, "{source}_{ts}_{seq}");
         assert !NeoFilmPrefs.remindOnce();
         Update optional = new Update(null);
         assert !UpdateReminder.skip(optional, "53");
