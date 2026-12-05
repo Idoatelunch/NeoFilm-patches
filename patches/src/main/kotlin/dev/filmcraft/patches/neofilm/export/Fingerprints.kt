@@ -79,7 +79,6 @@ internal object TakePhotoDirectExportFingerprint : Fingerprint(
     isStatic = false,
     returnType = "Ljava/lang/Object;",
     filters = listOf(
-        string("Camera not ready or ImageCapture not bound"),
         string("NeoFilm_"),
         string("_display_name"),
         methodCall(

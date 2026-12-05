@@ -13,6 +13,8 @@ object Constants {
     const val NEOFILM_VERSION_CODE = 52
     const val NEOFILM_CANDIDATE_VERSION = "1.6.6"
     const val NEOFILM_CANDIDATE_VERSION_CODE = 53
+    const val NEOFILM_CANDIDATE_171_VERSION = "1.7.1"
+    const val NEOFILM_CANDIDATE_171_VERSION_CODE = 55
     const val NEOFILM_EXTENSION_PATH = "extensions/neofilm.mpe"
     const val NEOFILM_PLAY_SIGNATURE_SHA256 =
         "e7d22f43386f60054eb26320bd1a579a5a27c4403badca2c9e9f5b096490127f"
@@ -30,14 +32,26 @@ object Constants {
                 versionCode = NEOFILM_VERSION_CODE,
                 minSdk = 26,
                 description = "Verified against official Play-signed NeoFilm 1.6.5 (versionCode 52)."
+            ),
+            AppTarget(
+                version = NEOFILM_CANDIDATE_VERSION,
+                versionCode = NEOFILM_CANDIDATE_VERSION_CODE,
+                minSdk = 26,
+                description = "Verified against official Play-signed NeoFilm 1.6.6 (versionCode 53)."
+            ),
+            AppTarget(
+                version = NEOFILM_CANDIDATE_171_VERSION,
+                versionCode = NEOFILM_CANDIDATE_171_VERSION_CODE,
+                minSdk = 26,
+                description = "Verified against official Play-signed NeoFilm 1.7.1 (versionCode 55)."
             )
         )
     )
 
     val COMPATIBILITY_NEOFILM_ORDINARY = Compatibility(
-        name = "NeoFilm (ordinary features candidate)",
+        name = "NeoFilm (testing candidate)",
         packageName = NEOFILM_PACKAGE_NAME,
-        description = "Ordinary FilmCraft features targeting both NeoFilm 1.6.5 and 1.6.6 without the build 52 compatibility patch.",
+        description = "FilmCraft features and internal startup compatibility targeting NeoFilm 1.6.5, 1.6.6, and 1.7.1.",
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0x1A1A1A,
         signatures = setOf(NEOFILM_PLAY_SIGNATURE_SHA256),
@@ -51,9 +65,14 @@ object Constants {
             AppTarget(
                 version = NEOFILM_CANDIDATE_VERSION,
                 versionCode = NEOFILM_CANDIDATE_VERSION_CODE,
-                isExperimental = true,
                 minSdk = 26,
-                description = "Ordinary features verified locally against Play-signed NeoFilm 1.6.6 (versionCode 53); device verification pending."
+                description = "Verified against official Play-signed NeoFilm 1.6.6 (versionCode 53)."
+            ),
+            AppTarget(
+                version = NEOFILM_CANDIDATE_171_VERSION,
+                versionCode = NEOFILM_CANDIDATE_171_VERSION_CODE,
+                minSdk = 26,
+                description = "Verified against official Play-signed NeoFilm 1.7.1 (versionCode 55)."
             )
         )
     )

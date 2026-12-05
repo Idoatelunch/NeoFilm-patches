@@ -45,7 +45,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew buildAndroid checkAndroidApi :patches:generatePatchesList --no-daemon
 
-      - name: Build dual-target ordinary candidate, check API 26, and generate catalog
+      - name: Build multi-target candidate, check API 26, and generate catalog
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -78,12 +78,15 @@ jobs:
 
           for path, expected_name in [
               (stable_mpp, "FilmCraft Custom Patches"),
-              (candidate_mpp, "FilmCraft Custom Patches (NeoFilm 1.6.5/1.6.6 Testing)"),
+              (candidate_mpp, "FilmCraft Custom Patches (NeoFilm 1.6.5/1.6.6/1.7.1 Testing)"),
           ]:
               with zipfile.ZipFile(path) as zf:
                   names = set(zf.namelist())
                   assert "classes.dex" in names, f"{path} missing classes.dex"
                   assert "extensions/neofilm.mpe" in names, f"{path} missing extension"
+                  assert "dev/filmcraft/patches/neofilm/shared/PairIpCompatibilityPatchKt.class" in names, (
+                      f"{path} missing internal PairIpCompatibilityPatch"
+                  )
                   manifest = zf.read("META-INF/MANIFEST.MF").decode("utf-8")
                   assert f"Name: {expected_name}" in manifest, f"Wrong manifest Name in {path}: {manifest}"
 
@@ -91,11 +94,16 @@ jobs:
           cand_cat = json.loads((delivery / "patches-list-candidate.json").read_text())
           assert stable_cat["version"] == expected
           assert cand_cat["version"] == expected
-          assert len(stable_cat["patches"]) == 9
+          assert len(stable_cat["patches"]) == 8
           assert len(cand_cat["patches"]) == 8
-          for p in cand_cat["patches"]:
+          assert all("[REQUIRED]" not in p["name"] for p in stable_cat["patches"] + cand_cat["patches"]), (
+              "Internal PairIP compatibility patch must not be exposed as a user-visible patch"
+          )
+          for p in stable_cat["patches"] + cand_cat["patches"]:
               targets = {(t["version"], next(iter(t["versionCodes"].values()))) for c in p["compatiblePackages"] for t in c["targets"]}
-              assert ("1.6.5", 52) in targets and ("1.6.6", 53) in targets, f"{p['name']} missing expected targets: {targets}"
+              assert ("1.6.5", 52) in targets and ("1.6.6", 53) in targets and ("1.7.1", 55) in targets, (
+                  f"{p['name']} missing expected targets: {targets}"
+              )
           print(f"Verified isolated bundles for {expected}: stable={stable_sha[:12]}, candidate={candidate_sha[:12]}")
           PY
 

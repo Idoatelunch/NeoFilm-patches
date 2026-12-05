@@ -18,24 +18,33 @@
 
 ---
 
-## Development target — FilmCraft v1.3.5-dev (NeoFilm 1.6.5 build 52 + NeoFilm 1.6.6 build 53)
+## Release target — FilmCraft v1.4.0 (NeoFilm 1.6.5 build 52 + 1.6.6 build 53 + 1.7.1 build 55)
+
+### Maintainer-reported device results
+
+| Target | Result |
+|---|---|
+| NeoFilm `1.6.5` (build `52`) | Maintainer reported personal device testing succeeded |
+| NeoFilm `1.6.6` (build `53`) | Maintainer reported personal device testing succeeded |
+| NeoFilm `1.7.1` (build `55`) | Maintainer reported updated implementation working after UI compatibility fixes |
+| Per-item checklist records below | Individual sub-checks were not separately logged |
 
 ### Automated host & static checks
 
-- `./scripts/test-color-lab.sh`: Runs `ColorLabTest`, `PrefsTest`, `NativeCubeTest`, `NativeSelectionTest`, and `CompatibilityTest` (`ExportFilenameHook`, `UpdateReminder`, `FilmCraftConfig.Target`).
+- `./scripts/test-color-lab.sh`: Runs `ColorLabTest`, `PrefsTest`, `NativeCubeTest`, `NativeSelectionTest`, and `CompatibilityTest` (`ExportFilenameHook`, `UpdateReminder`, `FilmCraftConfig.Target`, and build-derived `FilmCraftConfig.FILMCRAFT_VERSION`).
 - `./scripts/test-analog.sh`: Runs the synthetic Analog rendering test suite.
-- `./gradlew clean buildAndroid checkAndroidApi :patches:generatePatchesList --offline --no-daemon`: Builds the `stable` `1.6.5` `.mpp` bundle, verifies Android API 26 compatibility via AnimalSniffer, validates `classes.dex`, and preserves `delivery/<version>/filmcraft-<version>-stable.mpp` and `patches-list-stable.json` alongside root `patches-list.json`.
-- `./gradlew :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList -PneoFilmCandidate=true --offline --no-daemon`: Builds the isolated `candidate` bundle in `patches/build-candidate` (targeting `1.6.5` build `52` + `1.6.6` build `53`, excluding `PairIpCompatibilityPatch.kt`), verifies Android API 26 compatibility and `classes.dex`, and preserves `delivery/<version>/filmcraft-<version>-candidate.mpp` and `patches-list-candidate.json` without overwriting the `stable` bundle (or being overwritten by later `stable` builds). `sourcesJar` and `javadocJar` output `.jar` archives rather than `.mpp`.
-- Local Morphe (`validate=true`) + Android SDK 36 `SdkDexVerifier` + JADX audits are run against unmodified stock NeoFilm `1.6.5` and unmodified stock NeoFilm `1.6.6` APKs. Compilation and host checks do **not** replace physical-device testing.
+- `./gradlew clean buildAndroid checkAndroidApi :patches:generatePatchesList --offline --no-daemon`: Builds the `stable` `.mpp` bundle (targeting `1.6.5` build `52`, `1.6.6` build `53`, and `1.7.1` build `55`, with internal `PairIpCompatibilityPatch.kt`), verifies Android API 26 compatibility via AnimalSniffer, validates `classes.dex`, and preserves `delivery/<version>/filmcraft-<version>-stable.mpp` and `patches-list-stable.json` alongside root `patches-list.json` (8 user-facing patches).
+- `./gradlew :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList -PneoFilmCandidate=true --offline --no-daemon`: Builds the isolated `candidate` bundle in `patches/build-candidate` (targeting `1.6.5` build `52`, `1.6.6` build `53`, and `1.7.1` build `55`, including internal `PairIpCompatibilityPatch.kt`), verifies Android API 26 compatibility and `classes.dex`, and preserves `delivery/<version>/filmcraft-<version>-candidate.mpp` and `patches-list-candidate.json` without overwriting the `stable` bundle (or being overwritten by later `stable` builds). `sourcesJar` and `javadocJar` output `.jar` archives rather than `.mpp`.
+- Local Morphe (`--validate`) + `dexdump -c` + JADX audits are run against unmodified stock NeoFilm `1.6.5`, `1.6.6`, and `1.7.1` XAPKs. Compilation and host checks do **not** replace physical-device testing.
 
-### Device-testing checklist (required before releasing v1.3.5)
+### Device-testing checklist (reference for v1.4.0 verification)
 
-Note: On NeoFilm `1.6.6` (build `53`), the build-52 PairIP patch is excluded, so launch testing on build `53` requires an authorized/licensed test setup (for example Play Console internal testing or stock signature alignment). Run the regression checks below on `1.6.5` first, then run the full ordinary-feature suite on `1.6.6`:
+Run the regression checks below on `1.6.5` first, then run the full feature suite on `1.6.6` and `1.7.1` (all three include the internal `pairIpCompatibilityPatch` startup dependency):
 
 #### 1. Preflight & Installation
 - [ ] Record device model, Android OS version, Morphe version, commit SHA, target NeoFilm version/build, and SHA-256 of the base APK/XAPK and patched output.
 - [ ] Verify clean cold launch reaches the Camera viewfinder, then force-stop and reopen to confirm clean second launch without startup crash or unexpected license prompt.
-- [ ] Confirm **Settings → FilmCraft → Updates & Compatibility** displays accurate **Installed NeoFilm**, **FilmCraft version**, supported/candidate rows, and **Compatibility** status (`Supported` on `1.6.5 (52)`, `Testing candidate` on `1.6.6 (53)`).
+- [ ] Confirm **Settings → FilmCraft → Updates & Compatibility** displays accurate **Installed NeoFilm**, **FilmCraft version**, supported rows, and **Compatibility** status (`Supported` on `1.6.5 (52)`, `1.6.6 (53)`, and `1.7.1 (55)`).
 
 #### 2. Custom export filenames (`1.6.5` regression + `1.6.6` modular exporter)
 - [ ] Set a template using `{source}_{preset}_{date}_{time}_{seq}` (e.g., verify sequence counter increments once per export).

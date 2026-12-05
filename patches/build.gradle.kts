@@ -17,7 +17,7 @@ plugins {
 val candidate = providers.gradleProperty("neoFilmCandidate").orNull == "true"
 val bundleVariant = if (candidate) "candidate" else "stable"
 val expectedBundleName =
-    if (candidate) "FilmCraft Custom Patches (NeoFilm 1.6.5/1.6.6 Testing)" else "FilmCraft Custom Patches"
+    if (candidate) "FilmCraft Custom Patches (NeoFilm 1.6.5/1.6.6/1.7.1 Testing)" else "FilmCraft Custom Patches"
 
 if (candidate) {
     layout.buildDirectory.set(layout.projectDirectory.dir("build-candidate"))
@@ -26,7 +26,6 @@ if (candidate) {
 
 kotlin.sourceSets.named("main") {
     kotlin.srcDir(if (candidate) "src/candidate/kotlin" else "src/supported/kotlin")
-    if (candidate) kotlin.exclude("**/PairIpCompatibilityPatch.kt")
 }
 
 group = "dev.filmcraft.patches"
@@ -83,6 +82,7 @@ tasks {
 
         dependsOn("jar")
         mustRunAfter("checkAndroidApi")
+        outputs.upToDateWhen { false }
         outputs.file(preservedBundleProvider)
 
         doLast {

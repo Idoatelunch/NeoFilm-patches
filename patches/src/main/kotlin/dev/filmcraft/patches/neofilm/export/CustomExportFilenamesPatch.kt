@@ -3,6 +3,7 @@ package dev.filmcraft.patches.neofilm.export
 import app.morphe.patcher.Match
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -11,6 +12,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import dev.filmcraft.patches.neofilm.shared.neofilmExtensionPatch
 import dev.filmcraft.patches.neofilm.shared.setFilmCraftConfigBoolean
@@ -102,10 +104,11 @@ val customExportFilenamesPatch = patch(
             "invoke-static/range { p1 .. p1 }, $EXPORT_HOOK_CLASS->recordPresetId(Ljava/lang/String;)V"
         )
 
-        // 3. Patch JPEG/RAW/Studio gallery exporter (1.6.5 monolithic pa.a.u vs 1.6.6 modular pa.a.{E,j,k,l}).
+        // 3. Patch JPEG/RAW/Studio gallery exporter (1.6.5 monolithic pa.a.u vs 1.6.6+ modular pa.a.{E,f,k,l}).
         val legacyMatch = CentralGalleryExportFingerprint.matchOrNull()
-        if (legacyMatch != null) {
+        val modularRawExporter: MutableMethod? = if (legacyMatch != null) {
             patchLegacyGalleryExport(legacyMatch)
+            null
         } else {
             patchModularGalleryExport()
         }
@@ -142,24 +145,38 @@ val customExportFilenamesPatch = patch(
             )
         }
 
-        // 4. Patch RAW DNG saver
-        SaveDngToMediaStoreFingerprint.let { match ->
-            val putMatch = match.instructionMatches[3]
-            val folderMatch = match.instructionMatches[5]
+        // 4. Patch RAW DNG saver (direct MediaStore coroutine on 1.6.5/1.6.6; delegated to modular raw exporter on 1.7.1+)
+        val directDngMatch = SaveDngToMediaStoreFingerprint.matchOrNull()
+        if (directDngMatch != null) {
+            val putMatch = directDngMatch.instructionMatches[3]
+            val folderMatch = directDngMatch.instructionMatches[5]
             patchDirectExporter(
                 putDisplayNameIndex = putMatch.index,
                 putDisplayNameRegs = putMatch.instruction.registersUsed,
                 folderIndex = folderMatch.index,
                 folderReg = folderMatch.getInstruction<OneRegisterInstruction>().registerA,
-                method = match.method,
+                method = directDngMatch.method,
                 sourceTag = "RAW"
             )
+        } else {
+            val launchDngClass = classDefByOrNull("Lcom/zerodev/neofilm/data/camera/CameraManagerImpl\$launchDngGalleryExport\$1;")
+            val delegatesToModularRaw = modularRawExporter != null && launchDngClass?.methods?.any { m ->
+                m.implementation?.instructions?.any { insn ->
+                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+                    ref?.definingClass == modularRawExporter.definingClass &&
+                        ref.name == modularRawExporter.name &&
+                        ref.parameterTypes == modularRawExporter.parameterTypes
+                } == true
+            } == true
+            if (!delegatesToModularRaw) {
+                throw PatchException("Could not locate RAW DNG MediaStore saver or modular DNG export delegation")
+            }
         }
 
         // 5. Patch direct unfiltered JPEG capture path in CameraManagerImpl.takePhoto
         TakePhotoDirectExportFingerprint.let { match ->
-            val putMatch = match.instructionMatches[3]
-            val folderMatch = match.instructionMatches[4]
+            val putMatch = match.instructionMatches[2]
+            val folderMatch = match.instructionMatches[3]
             patchDirectExporter(
                 putDisplayNameIndex = putMatch.index,
                 putDisplayNameRegs = putMatch.instruction.registersUsed,
@@ -221,7 +238,7 @@ private fun patchLegacyGalleryExport(match: Match) {
     }
 }
 
-private fun patchModularGalleryExport() {
+private fun patchModularGalleryExport(): MutableMethod {
     val match = ModularGalleryExportFingerprint.matchAll().single()
     val bitmap = match.method
     val (qualitySite, encoderCall) = match.instructionMatches
@@ -277,6 +294,8 @@ private fun patchModularGalleryExport() {
             it.calls(album) &&
             tags.all { tag -> it.stringSites(tag).isNotEmpty() }
     }
-    nameAtEntry(fileExporter("Ljava/io/File;", listOf(".dng", "image/x-adobe-dng"), listOf("I")), "rawStem")
+    val rawExporter = fileExporter("Ljava/io/File;", listOf(".dng", "image/x-adobe-dng"), listOf("I"))
+    nameAtEntry(rawExporter, "rawStem")
     nameAtEntry(fileExporter("Ljava/lang/String;", listOf("sourceUriString", "displayNamePrefix"), emptyList()), "studioStem")
+    return rawExporter
 }

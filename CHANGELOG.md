@@ -1,14 +1,15 @@
 # Changelog
 
-## [Unreleased] — v1.3.5 (in development)
+## [Unreleased] — v1.4.0
 
-Working toward dual NeoFilm `1.6.5` (build 52) and `1.6.6` (build 53) compatibility for FilmCraft's eight ordinary photography and customization features:
+Adds multi-version NeoFilm `1.6.5` (build 52), `1.6.6` (build 53), and `1.7.1` (build 55) support for FilmCraft's eight ordinary photography and customization features:
 
-- **Custom export filenames (`1.6.5` + `1.6.6`):** Auto-detects `1.6.5`'s monolithic `CentralGalleryExportFingerprint` (`pa.a.u`) vs. `1.6.6`'s modular `ModularGalleryExportFingerprint` (`pa.a.E`, shared album builder `pa.a.f`, RAW `pa.a.k`, and Studio `pa.a.l`) at patch time so one patch bundle supports both app versions.
-- **Customize camera feedback:** Replaces `MechanicalHapticHelperFingerprint` method body cleanly via `MutableMethod` so legacy `try/catch` blocks cannot linger after the early return (`1.6.5` and `1.6.6`).
+- **Custom export filenames (`1.6.5` + `1.6.6` + `1.7.1`):** Auto-detects `1.6.5`'s monolithic `CentralGalleryExportFingerprint` (`pa.a.u`) vs. `1.6.6`/`1.7.1`'s modular `ModularGalleryExportFingerprint` (`pa.a.E`, shared album builder `pa.a.f`, RAW `pa.a.k`, and Studio `pa.a.l`) at patch time so one patch bundle supports all three app versions.
+- **Analog imperfections & Color Lab (`1.6.5` + `1.6.6` + `1.7.1`):** Adapts render hooks for `1.7.1`'s post-optical-pass pipeline (`FilmToneEngine.access$applyOpticalPostPasses`) and hardens mood-selector hooks across versions.
+- **Customize camera feedback:** Replaces `MechanicalHapticHelperFingerprint` method body cleanly via `MutableMethod` so legacy `try/catch` blocks cannot linger after the early return (`1.6.5`, `1.6.6`, and `1.7.1`).
+- **Adaptive UI theming & `1.7.1` settings/footer hooks (`NeoFilmUiTheme`):** Matches NeoFilm's legacy (`1.6.5`/`1.6.6`) and modern (`1.7.1`) dialog styling, supports `1.7.1`'s Compose signatures and Settings footer hardware-info entry, and derives the in-app FilmCraft version directly from the Gradle build configuration.
 - **Updates & Compatibility settings:** Adds runtime version/target status reporting (`Target`) and an opt-in **Remind once per version** toggle (`UpdateReminder`) that suppresses repeat optional reminders after tapping **Later** while preserving immediate/required Play Core flows, downloads, and pending installs.
-- **Compatibility & scope boundary:** All eight ordinary photography patches remain valid on both `1.6.5` (52) and `1.6.6` (53) in static Morphe/SDK/JADX checks. The build-52 PairIP startup compatibility dependency remains restricted to NeoFilm `1.6.5` and was not modified or ported to `1.6.6`.
-- **Internal patch visibility review:** Documented technical evaluation of the Morphe maintainer's feedback on unnamed internal patches and dependency handling in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
+- **Internal PairIP startup compatibility (all NeoFilm versions):** Converted `pairIpCompatibilityPatch` into an unnamed Morphe internal patch (`name == null`) wired as a dependency of every FilmCraft patch and `neofilmExtensionPatch` across `1.6.5` (52), `1.6.6` (53), and `1.7.1` (55) in both `stable` and `candidate` bundles, hiding it from Morphe's selection UI and `patches-list.json` while covering `1.7.1`'s `onLicenseCheckTimeout`, `startLicenseActivity`, `startErrorDialogActivity`, and `LicenseResponseHelper.validateResponse`.
 
 ## FilmCraft 1.3.0
 

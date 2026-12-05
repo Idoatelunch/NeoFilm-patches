@@ -25,7 +25,7 @@
 > **Rule:** Never hardcode R8 obfuscated names (`y9/i0`, `ca/g0`, `b7/s6`, etc.) in Kotlin patches — always resolve via `Fingerprint` filters and instruction/field introspection. The obfuscated class names below are for `1.6.5` orientation only.
 
 ### Shared Patches (`shared/`)
-- `pairIpCompatibilityPatch` (`shared/PairIpCompatibilityPatch.kt`): Required directly by all eight feature patches. Adapts Doom's standalone patch to the PairIP classes in NeoFilm `1.6.5` (`versionCode` `52`). Targets PairIP's license initialization and callbacks, response validation, signature checks, VM entry points, and repeated-check flag. Method replacement preserves declarations and uses a fresh body with explicit register sizing. Other application methods that call `VMRunner.invoke` retain their original bodies. [Upstream attribution](../NOTICE)
+- `pairIpCompatibilityPatch` (`shared/PairIpCompatibilityPatch.kt`): Unnamed Morphe internal patch (`internal val pairIpCompatibilityPatch = patch { ... }`) required by all eight feature patches and `neofilmExtensionPatch` across all NeoFilm versions (`1.6.5`, `1.6.6`, `1.7.1`, and future `com.zerodev.neofilm` builds). Adapts Doom's standalone patch to NeoFilm's PairIP classes, targeting license initialization (`initializeLicenseCheck`), callbacks (`lambda$retryOrThrow$0`, `onLicenseCheckTimeout`, `processResponse`, `startErrorDialogActivity`, `startLicenseActivity`, `startPaywallActivity`), `performLocalInstallerCheck`, `LicenseResponseHelper.validateResponse`, `ResponseValidator`, signature checks, VM entry points, and `repeatedCheckEnabled`. Method replacement preserves declarations and uses a fresh body with explicit register sizing. Other application methods that call `VMRunner.invoke` retain their original bodies. [Upstream attribution](../NOTICE)
 - `neofilmExtensionPatch` (`shared/NeoFilmExtensionPatch.kt`): Bundles `extensions/neofilm.mpe` and hooks `NeoFilmApplication.onCreate` → `NeoFilmPrefs.init(this)`.
 - `settingsActionDispatcherPatch` (`shared/SettingsActionDispatcherPatch.kt`): Resolves Context-capturing `Function0` (`ba.h`) from `SettingsAboutCardFingerprint` and injects sentinel `98` → `FilmCraftSettingsDialog.show` and sentinel `99` → `CameraInfoDialog.show` exactly once so `FilmCraft settings` and `Camera hardware info` never conflict.
 - `FilmCraftConfigHelpers.kt`: Top-level `setFilmCraftConfigBoolean`, `setFilmCraftConfigInt`, `setFilmCraftConfigString` (note: Morphe Patcher 2.5 `execute { ... }` uses context-free `mutableClassDefBy`, not `BytecodePatchContext` receiver).
@@ -68,7 +68,7 @@
 1. **Never search backward for `SGET_OBJECT` in `packed-switch` lambdas** — always target the case's own `RETURN_OBJECT` (or verify `SGET_OBJECT` is immediately followed by `RETURN_OBJECT`).
 2. **Always audit JADX output on Mac for `Type inference failed`** across every modified class — it catches ART `VerifyError` register-type merge bugs before they ever reach the phone.
 3. **Never use `floatOption`** or option keys containing Morphe Desktop's file/folder picker heuristic words (`file`, `path`, `folder`, `icon`, `image`, `logo`, `banner`, `png`, `jpg`).
-4. Keep PairIP edits within the authorized NeoFilm `1.6.5` compatibility patch. Preserve Play Billing, RevenueCat, and NeoFilm's Pro/VIP entitlement behavior.
+4. Keep PairIP edits within the internal `com.zerodev.neofilm` compatibility patch. Preserve Play Billing, RevenueCat, and NeoFilm's Pro/VIP entitlement behavior.
 
 ### Color Lab native selector investigation (1.6.5)
 

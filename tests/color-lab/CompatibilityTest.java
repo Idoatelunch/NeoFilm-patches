@@ -65,9 +65,12 @@ public class CompatibilityTest {
         assert !UpdateReminder.skip(new Update(new Object()), "53");
         NeoFilmPrefs.resetFilmCraftSettings(ctx);
         assert !NeoFilmPrefs.remindOnce();
+        assert FilmCraftConfig.FILMCRAFT_VERSION != null && !FilmCraftConfig.FILMCRAFT_VERSION.isEmpty();
         assert FilmCraftConfig.Target.status("com.zerodev.neofilm", "1.6.5", 52).equals("Supported");
-        assert FilmCraftConfig.Target.status("com.zerodev.neofilm", "1.6.6", 53).equals("Testing candidate");
+        assert FilmCraftConfig.Target.status("com.zerodev.neofilm", "1.6.6", 53).equals("Supported");
+        assert FilmCraftConfig.Target.status("com.zerodev.neofilm", "1.7.1", 55).equals("Supported");
         assert FilmCraftConfig.Target.status("com.zerodev.neofilm", "1.6.6", 52).equals("Unverified");
+        assert FilmCraftConfig.Target.status("com.zerodev.neofilm", "1.7.1", 53).equals("Unverified");
         System.out.println("Export, compatibility and reminder fixtures passed.");
     }
 }

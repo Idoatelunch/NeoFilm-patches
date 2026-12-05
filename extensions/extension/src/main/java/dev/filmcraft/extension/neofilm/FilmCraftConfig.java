@@ -13,11 +13,12 @@ import java.util.List;
  */
 @SuppressWarnings("unused")
 public final class FilmCraftConfig {
-    public static final String FILMCRAFT_VERSION = "1.3.5-dev";
+    public static final String FILMCRAFT_VERSION = dev.filmcraft.extension.BuildConfig.FILMCRAFT_VERSION;
 
     enum Target {
         SUPPORTED_165("1.6.5", 52, true),
-        CANDIDATE_166("1.6.6", 53, false);
+        SUPPORTED_166("1.6.6", 53, true),
+        SUPPORTED_171("1.7.1", 55, true);
 
         final String version;
         final int code;
