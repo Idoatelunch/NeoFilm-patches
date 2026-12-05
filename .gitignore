@@ -126,8 +126,8 @@ gradle-app.setting
 # Dependency directories
 node_modules/
 
-# gradle properties, due to Github token
-/gradle.properties
+# Keep local gradle.properties tracked (version & style only; never store tokens there!)
+# Credentials belong in ~/.gradle/gradle.properties or GITHUB_ACTOR / GITHUB_TOKEN env vars.
 
 # Ignore IDEA files
 .idea/
@@ -143,3 +143,4 @@ local.properties
 *.p12
 work/
 delivery/
+delivery-*/
