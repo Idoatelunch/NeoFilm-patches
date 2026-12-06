@@ -108,7 +108,7 @@ jobs:
           PY
 
       - name: Upload stable catalog and bundle for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: filmcraft-stable-bundle
           path: |
@@ -119,7 +119,7 @@ jobs:
           retention-days: 14
 
       - name: Upload candidate catalog and bundle for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: filmcraft-candidate-bundle
           path: |
