@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.0](https://github.com/Idoatelunch/NeoFilm-patches/compare/v1.3.0...v1.4.0) (2026-12-06)
+
+### ✨ New Features
+
+* add NeoFilm 1.6.6 and 1.7.1 ordinary compatibility for v1.4.0 ([01d2d2c](https://github.com/Idoatelunch/NeoFilm-patches/commit/01d2d2c1ab6d0683c738818d1d595b2555f54809))
+* prepare v1.3.5 dual NeoFilm 1.6.5/1.6.6 ordinary compatibility ([d29f259](https://github.com/Idoatelunch/NeoFilm-patches/commit/d29f2590df4f8fcbbf7f3e0a3be083bb9b750989))
+
+### 🐛 Bug Fixes
+
+* isolate stable and candidate mpp builds and harden export/mood hooks ([b294eca](https://github.com/Idoatelunch/NeoFilm-patches/commit/b294ecaabe1590c6f7e8a2148bc6eb26c1e51c20))
+
 ## [Unreleased] — v1.4.0
 
 Adds multi-version NeoFilm `1.6.5` (build 52), `1.6.6` (build 53), and `1.7.1` (build 55) support for FilmCraft's eight ordinary photography and customization features:
